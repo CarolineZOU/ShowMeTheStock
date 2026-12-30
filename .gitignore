@@ -1,0 +1,19 @@
+/target/
+**/*.rs.bk
+__pycache__/
+/crates/wb-app/gen/
+/macos/
+/win11/
+
+# 本地数据与私有词表
+/state/
+/out/
+/fixtures/user/
+/internal/
+
+*.log
+.env
+.env.*
+.DS_Store
+.idea/
+.vscode/

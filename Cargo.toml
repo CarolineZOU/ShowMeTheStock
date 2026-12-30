@@ -1,0 +1,11 @@
+[workspace]
+members = [
+    "crates/wb-config",
+    "crates/wb-model",
+    "crates/wb-store",
+    "crates/wb-pipeline",
+    "crates/wb-upstream",
+    "crates/wb-api",
+    "crates/wb-app",
+]
+resolver = "2"
