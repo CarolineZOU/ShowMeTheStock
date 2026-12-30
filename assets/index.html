@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宏观环境 - 三层时钟</title>
+<style>
+:root{
+  --bg:#0a0b0f; --bg2:#0e1014; --panel:#15171c; --panel2:#1a1d23; --panel3:#202329;
+  --line:#262a32; --line2:#30353e;
+  --tx:#e8eef6; --tx2:#9aa8ba; --tx3:#67758a;
+  --up:#f5455c; --upSoft:#8e2231; --dn:#12b981; --dnSoft:#0d6b4d;
+  --gold:#0a84ff; --gold2:#5aa9ff; --cyan:#38bdf8; --violet:#a78bfa;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);
+  background-image:radial-gradient(1100px 520px at 12% -8%, rgba(10,132,255,.08), transparent 62%),
+                   radial-gradient(900px 460px at 92% 4%, rgba(56,189,248,.07), transparent 60%);
+  color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;padding:22px 18px 40px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1420px;margin:0 auto}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.up{color:var(--up)} .dn{color:var(--dn)} .flat{color:var(--tx2)}
+
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}
+.hrow{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+h1{font-size:24px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:11px}
+h1 .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+h1 small{font-size:11px;font-weight:400;color:var(--tx3);font-family:var(--mono);letter-spacing:1px}
+.meta{text-align:right;font-size:12px;color:var(--tx2);line-height:1.85}
+.meta .k{color:var(--tx3)} .meta b{color:var(--gold2);font-weight:600}
+.badges{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.badge{font-size:11px;padding:3px 9px;border-radius:4px;border:1px solid var(--line2);color:var(--tx2);background:var(--panel2)}
+.badge.warn{border-color:#2b4a6e;color:#7cc7f4;background:rgba(10,132,255,.08)}
+.badge.link{cursor:pointer} .badge.link:hover{border-color:var(--gold)}
+
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;margin-bottom:20px;
+  border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.btn{font-family:inherit;font-size:13px;font-weight:600;color:#ffffff;cursor:pointer;
+  background:linear-gradient(180deg,var(--gold2),var(--gold));border:0;border-radius:6px;padding:7px 16px}
+.btn.blue{background:linear-gradient(180deg,#7cc7f4,var(--cyan))}
+.btn.ghost{background:var(--panel3);color:var(--tx2);border:1px solid var(--line2)}
+.btn:hover{filter:brightness(1.08)} .btn:disabled{cursor:wait;opacity:.62}
+.status{font-family:var(--mono);font-size:11.5px;padding:4px 10px;border-radius:4px;border:1px solid var(--line2);
+  color:var(--tx2);background:var(--panel3);line-height:1.5;flex:1;min-width:200px}
+.status.live{color:#5fd3ab;background:rgba(18,185,129,.10);border-color:rgba(18,185,129,.38)}
+.status.busy{color:var(--gold2);background:rgba(10,132,255,.10);border-color:rgba(10,132,255,.38)}
+.status.err{color:#f08a97;background:rgba(245,69,92,.10);border-color:rgba(245,69,92,.38)}
+
+section{margin-bottom:22px}
+.shead{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;padding-left:11px;border-left:3px solid var(--gold)}
+.shead h2{font-size:16px;font-weight:650}
+.shead .en{font-size:10.5px;color:var(--tx3);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase}
+.shead .note{margin-left:auto;font-size:11.5px;color:var(--tx3)}
+.panel{background:linear-gradient(180deg,var(--panel) 0%,var(--bg2) 100%);border:1px solid var(--line);border-radius:10px;padding:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g6{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.g8{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+@media(max-width:1180px){.g6,.g8{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:1fr}}
+@media(max-width:760px){.g2{grid-template-columns:1fr}.g6,.g8{grid-template-columns:repeat(2,1fr)}}
+
+.idx{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:11px 12px;position:relative;overflow:hidden}
+.idx::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tx3)}
+.idx.u::after{background:var(--up)} .idx.d::after{background:var(--dn)}
+.idx .nm{font-size:12px;color:var(--tx2);margin-bottom:5px}
+.idx .pv{font-family:var(--mono);font-size:18px;font-weight:650}
+.idx .ch{font-family:var(--mono);font-size:11.5px;margin-top:2px;color:var(--tx3)}
+.idx .sub{font-size:10.5px;color:var(--tx3);margin-top:5px;font-family:var(--mono)}
+.idx .tr{position:absolute;right:9px;top:8px;font-size:10px;color:var(--gold2);background:rgba(10,132,255,.1);
+  border:1px solid rgba(10,132,255,.3);border-radius:3px;padding:1px 5px;font-family:var(--mono)}
+.stat{background:var(--panel3);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
+.stat .lb{font-size:11px;color:var(--tx3)} .stat .vl{font-family:var(--mono);font-size:18px;font-weight:650;margin-top:3px}
+.stat .sb{font-size:10.5px;color:var(--tx3);font-family:var(--mono);margin-top:2px}
+
+.gwrap{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:center}
+@media(max-width:900px){.gwrap{grid-template-columns:1fr}}
+.gnum{font-family:var(--mono);font-size:52px;font-weight:700;letter-spacing:-1px;line-height:1.05}
+.gwarn{color:var(--up)} .gok{color:var(--dn)} .gneu{color:var(--gold2)}
+.glabel{font-size:13px;color:var(--tx2);margin-top:4px}
+.gbar{position:relative;height:14px;border-radius:7px;overflow:hidden;display:flex;margin-top:14px;border:1px solid var(--line2)}
+.gbar .z1{width:40%;background:rgba(245,69,92,.28)} .gbar .z2{width:20%;background:rgba(142,150,161,.35)} .gbar .z3{width:40%;background:rgba(18,185,129,.26)}
+.gbar .mk{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.8)}
+.gscale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--tx3);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:var(--panel3);text-align:left;padding:7px 10px;font-weight:600;color:var(--tx2);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.sbar{display:inline-block;vertical-align:middle;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold2));min-width:2px}
+.chip{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:10px;border:1px solid var(--line2);color:var(--tx2);background:var(--panel3);font-family:var(--mono)}
+.chip.dn{border-color:rgba(18,185,129,.35);color:#5fd3ab} .chip.up{border-color:rgba(245,69,92,.35);color:#f08a97}
+.mainline{border:1px solid #1c3a5e;background:linear-gradient(90deg,rgba(10,132,255,.10),rgba(10,132,255,.02));
+  border-radius:9px;padding:12px 16px;margin-top:12px;font-size:13px;color:#dbe4ef}
+.mainline b{color:var(--gold2)}
+.hidden{display:none}
+.rangebar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.rbtn{font-size:11.5px;font-family:var(--mono);padding:3px 10px;border-radius:5px;border:1px solid var(--line2);
+  background:var(--panel3);color:var(--tx2);cursor:pointer}
+.rbtn.on{color:#fff;background:var(--gold2);border-color:var(--gold);font-weight:700}
+select{background:var(--panel3);color:var(--tx);border:1px solid var(--line2);border-radius:5px;padding:4px 8px;font-size:12px;font-family:inherit}
+.legend{display:flex;gap:16px;font-size:11px;color:var(--tx3);margin-top:8px}
+.legend .sw{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+footer{border-top:1px solid var(--line);margin-top:26px;padding-top:16px;font-size:11.5px;color:var(--tx3);line-height:1.9}
+footer .fh{color:var(--tx2);font-weight:600;margin-bottom:5px;font-size:12px}
+@media(max-width:760px){
+  body{padding:10px 8px 30px;font-size:13px}
+  h1{font-size:18px} .meta{text-align:left}
+  .wrap{max-width:100%}
+  .g8,.g6,.g5,.g4,.g3{grid-template-columns:repeat(2,1fr)!important}
+  .cards,.picks,.views,.g2{grid-template-columns:1fr!important}
+  .panel{padding:10px;overflow-x:auto}
+  table{font-size:11px}
+  .btn{padding:6px 10px;font-size:12px}
+  .hint{display:none}
+  .toolbar{padding:8px;gap:8px}
+  .gwrap{grid-template-columns:1fr!important}
+  .hrow{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="hrow">
+    <h1><span class="dot"></span>宏观环境 - 三层时钟<small>MACRO ENVIRONMENT</small></h1>
+    <div class="meta">
+      <div><span class="k">交易日基准</span> <b id="mTrade">—</b></div>
+      <div><span class="k">数据录入</span> <b id="mIngest">—</b>　<span class="k">行情快照</span> <b id="mQuotes">—</b></div>
+      <div style="font-size:11px;color:var(--tx3);max-width:470px;text-align:right;margin-top:4px;line-height:1.7">
+        <b style="color:var(--tx2)">交易日基准</b>＝管线最近一次取到的 A 股<b style="color:var(--tx2)">收盘交易日</b>（meta.trade_date），
+        决定因子的对齐日期。收盘后点一次「数据录入（全管线）」即推进到当日；「行情快照」是实时行情的读取时点。</div>
+      <div><span class="k">指数口径</span> 滚动 5 年分位</div>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge">层① 隔夜风向标（日频 · 管 1–3 日开盘定价）</span>
+    <span class="badge">层② 流动性环境（主卡 · 状态/风控锚）</span>
+    <span class="badge">层③ 景气度预期（辅卡 · 月频慢变量）</span>
+    <span class="badge warn">各层独立档位，不合成总分</span>
+    <span class="badge link" id="reportLink" style="display:none" onclick="window.open('/api/report/today','_blank')">研究日报</span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button id="btnIngest" class="btn" type="button">⚙ 数据录入（全管线）</button>
+  <button id="btnHist"   class="btn ghost" type="button">📈 历史曲线</button>
+  <span id="liveStatus" class="status">加载中…</span>
+  <span style="font-size:11px;color:var(--tx3)">实时行情刷新已并入「数据录入（全管线）」：每次录入都会实抓实时行情、板块、政策与外部指标</span>
+</div>
+
+<!-- 历史曲线（默认隐藏） -->
+
+<section id="psSection">
+  <div class="shead"><h2>政策与情绪</h2><span class="en">Policy &amp; Sentiment</span></div>
+  <div class="pgrid g2">
+    <div class="panel">
+      <div style="font-size:12.5px;font-weight:650;color:var(--gold2);margin-bottom:8px">政策与制度环境</div>
+      <div class="mainline" id="policyConcl" style="margin-top:0;margin-bottom:10px"></div>
+      <div style="font-size:11.5px;color:var(--tx3);margin:8px 0 6px">对外环境（FOMC / DXY / 布伦特油 / 美铜 / Comex 金 / 亚太）</div>
+      <div class="g6" id="policyExternal" style="gap:8px"></div>
+      <div id="policyExternalNote" style="font-size:11.5px;color:var(--tx3);margin-top:8px"></div>
+    </div>
+    <div class="panel">
+      <div style="font-size:12.5px;font-weight:650;color:var(--gold2);margin-bottom:8px">市场情绪读数</div>
+      <div class="pgrid g4" id="sentiStats"></div>
+      <div id="sentiExtra" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="hidden" id="histSection">
+  <div class="shead"><h2>历史累计曲线</h2><span class="en">Cumulative History</span><span class="note" id="histRangeNote"></span></div>
+  <div class="panel">
+    <div class="rangebar">
+      <span style="font-size:11.5px;color:var(--tx3)">区间</span>
+      <button class="rbtn" data-r="3">近3月</button><button class="rbtn" data-r="6">近6月</button>
+      <button class="rbtn" data-r="12">近1年</button><button class="rbtn" data-r="24">近2年</button>
+      <button class="rbtn" data-r="60">近5年</button><button class="rbtn on" data-r="0">全部</button>
+      <span style="font-size:11.5px;color:var(--tx3);margin-left:12px">序列</span>
+      <select id="histSel">
+        <option value="dual">景气 vs 流动性</option><option value="M1同比">M1 同比（分位）</option>
+        <option value="信用脉冲">信用脉冲（分位）</option><option value="两融60">两融 60 日变化（分位）</option>
+        <option value="量能比">量能比（分位）</option><option value="cn10y">10Y 国债（分位·逆）</option>
+      </select>
+      <span style="font-size:11px;color:var(--tx3);margin-left:auto">横轴＝自然月 · 每月节点＝当月最后交易日 · 悬停查看读数</span>
+    </div>
+    <div id="chartBox"></div>
+    <div class="legend" id="chartLegend"></div>
+  </div>
+</section>
+
+<!-- 层① 隔夜风向标 -->
+<section>
+  <div class="shead"><h2>① 隔夜风向标</h2><span class="en">Overnight Beacon</span>
+    <span class="note">含美股/费半/中概 + 日经225 + 韩国(EWY 代理) + 恒指/道指 · 右上 = 传导系数（固定参数）</span><span id="wxTs" style="margin-left:auto;font-size:11px;color:var(--tx3)"></span></div>
+  <div class="panel">
+    <div class="g6" id="wxGrid"></div>
+    <div class="mainline" id="wxSummary"></div>
+  </div>
+</section>
+
+<!-- A股快照 -->
+<section>
+  <div class="shead"><h2>A 股快照</h2><span class="en">A-Share Snapshot</span><span class="note" id="ashNote"></span></div>
+  <div class="panel">
+    <div class="g8" id="ashGrid" style="margin-bottom:12px"></div>
+    <div class="g3" id="ashStats"></div>
+    <div class="g6" id="ashStats2" style="margin-top:12px"></div>
+    <div class="mainline" id="ashAnalysis"></div>
+  </div>
+</section>
+
+<!-- 板块分析（实时更新 + 结论 + 三个支持论点） -->
+<section>
+  <div class="shead"><h2>板块分析</h2><span class="en">Sector Analysis</span>
+    <span class="note">新浪 49 行业 · 每次「数据录入（全管线）」实抓刷新</span></div>
+  <div class="panel">
+    <div class="mainline" id="bdConcl" style="margin-top:0"></div>
+    <div class="g3" id="bdPoints" style="margin-top:12px"></div>
+    <div class="g2" style="margin-top:12px">
+      <div><div style="font-size:12px;color:var(--gold2);margin-bottom:6px">领涨行业（前 5）</div>
+        <table><thead><tr><th>行业</th><th>当日</th></tr></thead><tbody id="bdTop"></tbody></table></div>
+      <div><div style="font-size:12px;color:var(--gold2);margin-bottom:6px">领跌行业（后 5）</div>
+        <table><thead><tr><th>行业</th><th>当日</th></tr></thead><tbody id="bdBottom"></tbody></table></div>
+    </div>
+    <div id="bdNote" style="font-size:11.5px;color:var(--tx3);margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- 层② 流动性 -->
+<section>
+  <div class="shead"><h2>② 流动性环境</h2><span class="en">Liquidity Regime · 主卡</span>
+    <span class="note">资金价格 + 信用活化 + 场内趋势 · 状态/风控锚 · 日频部分随「数据录入（全管线）」实时刷新</span></div>
+  <div class="panel"><div class="gwrap">
+    <div>
+      <div class="gnum" id="ldNum">—</div>
+      <div class="glabel" id="ldBand">—</div>
+      <div class="gbar"><div class="z1"></div><div class="z2"></div><div class="z3"></div><div class="mk" id="ldMk" style="left:0"></div></div>
+      <div class="gscale"><span>0</span><span>40</span><span>60</span><span>100</span></div>
+    </div>
+    <div>
+      <table><thead><tr><th>因子</th><th>读数</th><th>数据至</th><th>分位分</th><th>权重</th><th>方向</th></tr></thead>
+      <tbody id="ldRows"></tbody></table>
+      <div id="ldStatus" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"></div>
+      <div id="ldDaily" style="margin-top:10px"></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 层③ 景气 -->
+<section>
+  <div class="shead"><h2>③ 景气度预期</h2><span class="en">Growth Expectation · 辅卡</span>
+    <span class="note">M1 活化 + 信用脉冲 · 月频慢变量（发布滞后已对齐）· 时点随「数据录入（全管线）」同步</span></div>
+  <div class="panel"><div class="gwrap">
+    <div>
+      <div class="gnum" id="jqNum">—</div>
+      <div class="glabel" id="jqBand">—</div>
+      <div class="gbar"><div class="z1"></div><div class="z2"></div><div class="z3"></div><div class="mk" id="jqMk" style="left:0"></div></div>
+      <div class="gscale"><span>0</span><span>40</span><span>60</span><span>100</span></div>
+    </div>
+    <div>
+      <table><thead><tr><th>因子</th><th>读数</th><th>数据至</th><th>分位分</th><th>权重</th><th>方向</th></tr></thead>
+      <tbody id="jqRows"></tbody></table>
+      <div id="jqDaily" style="margin-top:10px"></div>
+    </div>
+  </div>
+  <table style="margin-top:14px"><thead><tr><th>位置展示（不进分）</th><th>读数</th><th>所属月份</th><th>说明</th></tr></thead>
+    <tbody id="jqCtx"></tbody></table></div>
+</section>
+
+<!-- 数据质量台账 -->
+<section>
+  <div class="shead"><h2>数据质量台账</h2><span class="en">Data Ledger</span><span class="note">来源 / 时戳 / 降级登记</span></div>
+  <div class="panel">
+    <table><thead><tr><th>源</th><th>状态</th><th>数据至</th><th>说明</th><th>替补来源</th></tr></thead><tbody id="srcRows"></tbody></table>
+    <div id="metaNotes" style="margin-top:10px;font-size:11.5px;color:var(--tx3)"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="fh">数据来源与口径</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <button id="btnCalAll" class="btn ghost" type="button">展开全部说明</button>
+    <button id="btnCalKey" class="btn ghost" type="button">只看关键说明</button>
+    <button id="btnCalClose" class="btn ghost" type="button">收起说明</button>
+    <span id="calHint" style="font-size:11px;color:var(--tx3);align-self:center">页面各模块的数据定义与口径统一收在此处，默认收起</span>
+  </div>
+
+  <div id="calKey" class="hidden">
+    <div><b>交易日基准</b>＝管线最近一次取到的 A 股收盘交易日（meta.trade_date）。它决定日频/月频因子的对齐口径与全页读数归属；<b>无需盘中实时更新</b>，收盘后点一次「数据录入（全管线）」推进。页首另列「数据录入」「行情快照」两个时点。</div>
+    <div><b>三层时钟</b>＝三套不同更新频率的标尺：层①日频（隔夜外盘，管 1–3 日开盘定价）、层②日频为主（流动性，状态/风控锚）、层③月频（景气，慢变量）。三层各自独立档位，<b>不合成总分</b>。</div>
+    <div><b>缺口与替补</b>：数据质量台账逐源登记状态与时戳；凡黄灯/红灯源均写明替补方案，可点「抓取替补数据」实抓一次并回写结果，不留空值。</div>
+    <div><b>刷新方式</b>：实时行情、板块、政策与外部指标一律随「数据录入（全管线）」实抓刷新（原「刷新实时行情」按钮已并入该动作）。</div>
+  </div>
+
+  <div id="calAll" class="hidden">
+    <div><b>① 层① 隔夜风向标</b>：最近收盘口径；右上「传导」= 该外盘指数对上证日度收益的同期相关系数，是按 2010 年以来数据估的固定值，不随录入更新，不作当日涨跌预测。含纳指/费半/英伟达/台积电ADR/中概KWEB/道指/恒指/日经225/韩国(EWY 代理)/美元指数DXY；韩国综合指数在免费源不可得，用 iShares MSCI Korea(EWY) 代理。</div>
+    <div><b>② 层② 流动性环境（主卡）</b>：0–100 滚动 5 年分位合成，权重 10Y 国债 20% / US10Y 60 日变化 20% / 量能比(20日÷120日均额) 20% / 信用脉冲 15% / 两融 60 日变化 15% / M1−M2 剪刀差 10%；方向含「逆」（收益率上行计负分）。指数取「日频因子公共覆盖日」值；日频部分（成交额/量能比）随每次数据录入刷新，月频因子按发布时滞对齐后并入指数。</div>
+    <div><b>③ 层③ 景气度预期（辅卡）</b>：M1 同比 3 个月变化 25% / M1 同比 20% / M1−M2 剪刀差 3 个月变化 20% / 信用脉冲 35%；同为滚动 5 年分位。M1/M2 为月频（发布滞后 +12 天已对齐，缺口天数在卡内标注）；PMI/PPI/工业增加值仅作位置展示，不进分。</div>
+    <div><b>④ 历史累计曲线</b>：景气回放自 2011、流动性自 2013（滚动 5 年分位需 3 年预热）；横轴按自然月标注，黄带 = 40–60 中性档。可选序列为各单因子的分位值。</div>
+    <div><b>⑤ A 股快照与趋势分析</b>：指数/成交额为新浪实时口径（上证+深成）；分析口径为「日频可验证因子投票」——量能(vs20 日、20/120 量能比) × 宽度(全市场上涨占比) × 动量(5 日/20 日/同比) × 位置(20/60 日区间分位) × 结构(行业分化度)，逐项可回溯，非预测模型。同比 = 与 250 个交易日前同口径对比；环比 = 5 日/20 日同口径变化。</div>
+    <div><b>⑥ 板块分析</b>：新浪 49 个行业当日涨跌幅；分化度 = 最强 − 最弱（pp）；上涨占比与全市场宽度（hs_a 全量扫描，涨跌停按 ±9.8% 口径）交叉验证。</div>
+    <div><b>⑦ 政策与制度环境</b>：仅保留对外环境外部指标 = 新浪 hq（DINIW 美元指数 / hf_OIL 布伦特 / hf_HG 美铜 / hf_GC Comex 金 / int_nikkei 日经 / gb_ewy 韩国）。</div>
+    <div><b>⑧ 声明</b>：两大指数是<b>状态标尺</b>（滚动 5 年分位打分），<b>不是预测</b>；仓位参考 = 流动性指数 ÷ 10。本页不产生交易指令，数据仅供研究参考，不构成投资建议。</div>
+  </div>
+</footer>
+
+</div>
+
+<script>
+var ST = null, HIST = null, histRange = 0, histLoaded = false;   // 0 = 全部月份
+/* 直接双击打开文件时没有数据接口，只给出提示 */
+var FILEMODE = location.protocol === "file:" || /[?&]mode=file/.test(location.search);
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s)}
+function sgn(x,d){return (x>0?"+":"")+Number(x).toFixed(d==undefined?2:d)}
+function cls(x){return x>0?"up":(x<0?"dn":"flat")}
+function setStatus(t,k){var e=$("liveStatus");e.className="status"+(k?" "+k:"");e.textContent=t}
+
+function renderMeta(m){
+  $("mTrade").textContent = m.trade_date;
+  $("mIngest").textContent = m.ingest_ts;
+  $("mQuotes").textContent = m.quotes_ts;
+  $("metaNotes").textContent = "备注：" + (m.notes||[]).join("；");
+}
+function renderWeather(w){
+  $("wxGrid").innerHTML = w.items.map(function(o){
+    var c = o.pct==null?"flat":cls(o.pct);
+    return '<div class="idx '+(o.pct>0?"u":(o.pct<0?"d":""))+'">'
+      + (o.trans?'<span class="tr">传导 '+o.trans.toFixed(2)+'</span>':"")
+      + '<div class="nm">'+esc(o.name)+'</div>'
+      + '<div class="pv '+c+'">'+esc(o.close)+'</div>'
+      + '<div class="ch '+c+'">'+(o.pct==null?"":sgn(o.pct)+"%")+'</div>'
+      + '<div class="sub">'+esc(o.date)+'</div></div>';
+  }).join("");
+  var sox = w.items.find(function(x){return x.name=="费半SOX"}),
+      ndx = w.items.find(function(x){return x.name=="纳指"}),
+      kw  = w.items.find(function(x){return x.name=="中概KWEB"});
+  var bits = [];
+  if(sox&&ndx) bits.push("费半 <b>"+sgn(sox.pct)+"%</b>、纳指 <b>"+sgn(ndx.pct)+"%</b>（"+sox.date+" 收盘）");
+  if(kw) bits.push("中概 KWEB <b>"+sgn(kw.pct)+"%</b>");
+  var nk = w.items.find(function(x){return (x.name||"").indexOf("日经")===0}),
+      kr = w.items.find(function(x){return (x.name||"").indexOf("韩国")===0}),
+      hsx = w.items.find(function(x){return x.name=="恒指"}),
+      djx = w.items.find(function(x){return x.name=="道指"});
+  if(nk) bits.push("日经225 <b>"+sgn(nk.pct)+"%</b>（"+esc(nk.date)+"）");
+  if(kr) bits.push("韩国(EWY 代理) <b>"+sgn(kr.pct)+"%</b>");
+  if(hsx) bits.push("恒指 <b>"+sgn(hsx.pct)+"%</b>");
+  if(djx) bits.push("道指 <b>"+sgn(djx.pct)+"%</b>");
+  $("wxSummary").innerHTML = "隔夜读数：" + bits.join("；") +
+    "。<b>用法</b>：本层管 1–3 日开盘定价；传导系数是固定的历史相关系数，数值都不大，只作参考，不预测当日涨跌。";
+  var wt = w.asof || w.ts || (ST.meta && (ST.meta.quotes_ts || ST.meta.ingest_ts)) || "";
+  $("wxTs").textContent = wt ? ("数据抓取 " + wt) : "";
+}
+function renderAshare(a){
+  $("ashGrid").innerHTML = a.indices.map(function(o){
+    return '<div class="idx '+(o.pct>0?"u":(o.pct<0?"d":""))+'">'
+      + '<div class="nm">'+esc(o.name)+'</div>'
+      + '<div class="pv '+cls(o.pct)+'">'+esc(o.close.toFixed(2))+'</div>'
+      + '<div class="ch '+cls(o.pct)+'">'+sgn(o.pct)+'%</div></div>';
+  }).join("");
+  var st = [
+    {lb:"两市成交额", vl:(a.amt_total_yi==null?"—":a.amt_total_yi.toFixed(0)+" 亿"), sb:"上证+深成（新浪口径）"},
+    {lb:"量比 20（沪）", vl:(a.liangbi20==null?"—":a.liangbi20.toFixed(3)+"×"), sb:"今日额 / 20日均额（含当日）"},
+    {lb:"合计量比参考", vl:(a.liangbi20==null?"—":(a.liangbi20<1?"<1 缩量":"≥1 放量")), sb:"仅状态展示，不进指数"}
+  ];
+  $("ashStats").innerHTML = st.map(function(o){
+    return '<div class="stat"><div class="lb">'+o.lb+'</div><div class="vl">'+o.vl+'</div><div class="sb">'+o.sb+'</div></div>';
+  }).join("");
+  var an = a.analysis || {}, pr = an.price || {}, vo = an.volume || {}, br = an.breadth || {};
+  var st2 = [
+    {lb:"上证 5 日（环比）", vl:(pr.chg_5d==null?"—":sgn(pr.chg_5d)+"%"), sb:"最新 "+esc(pr.last)+" · "+esc(pr.asof)+" 收盘"},
+    {lb:"上证 20 日（环比）", vl:(pr.chg_20d==null?"—":sgn(pr.chg_20d)+"%"), sb:"20 日区间分位 "+(pr.pos20_pct==null?"—":pr.pos20_pct+"%")+" · 60 日 "+(pr.pos60_pct==null?"—":pr.pos60_pct+"%")},
+    {lb:"上证同比（250 日）", vl:(pr.chg_yoy==null?"—":sgn(pr.chg_yoy)+"%"), sb:"同比 = 与一年前同口径对比"},
+    {lb:"量能 vs20 日", vl:(vo.vs20==null?"—":vo.vs20.toFixed(2)+"×"), sb:"今 "+esc(vo.amt_now_yi)+" 亿 / 20 日均 "+esc(vo.amt20_yi)+" 亿"},
+    {lb:"量能比（20/120）", vl:(vo.liangbi==null?"—":vo.liangbi.toFixed(3)+"×"), sb:"120 日均 "+esc(vo.amt120_yi)+" 亿"},
+    {lb:"全市场上涨占比", vl:(br.up_pct==null?"—":br.up_pct+"%"), sb:"涨 "+esc(br.up)+" / 跌 "+esc(br.down)+"（涨停 "+esc(br.zt)+" / 跌停 "+esc(br.dt)+"）"}
+  ];
+  $("ashStats2").innerHTML = st2.map(function(o){
+    return '<div class="stat"><div class="lb">'+o.lb+'</div><div class="vl">'+o.vl+'</div><div class="sb">'+o.sb+'</div></div>';
+  }).join("");
+  var f = an.forecast || {};
+  if(f.label){
+    var pts = (f.points||[]).map(function(x,i){return "①②③".charAt(i)+" "+esc(x)}).join("<br>");
+    $("ashAnalysis").innerHTML = '<b>分析结论：'+esc(f.label)+'</b>（净票 '+(f.net_votes)+'/'+(f.votes)+'）'
+      + '<div style="margin-top:6px">'+pts+'</div>'
+      + '<div style="margin-top:6px;font-size:11.5px;color:var(--tx3)">口径：'+esc(f.method||"")+'。'+esc(an.basis||"")+' · 分析更新 '+esc(an.asof||"")+'</div>';
+  } else {
+    $("ashAnalysis").innerHTML = '分析数据不足（'+esc((an.notes||[]).join("；")||"价格/量能序列不可用")+'）';
+  }
+  $("ashNote").textContent = "新浪实时接口 · " + ST.meta.quotes_ts;
+}
+function bandTxt(b){ return b.label + (b.cls=="dn"?" 🔴":(b.cls=="up"?" 🟢":" 🟡")); }
+function gcls(b){ return b.cls=="dn" ? "gwarn" : (b.cls=="up" ? "gok" : "gneu"); }
+function factorRows(fs){
+  return fs.map(function(f){
+    var sc = f.score;
+    return '<tr><td>'+esc(f.name)+'</td>'
+      + '<td class="mono">'+(f.value==null?"—":f.value)+(f.name.indexOf("%")>=0?"":"")+'</td>'
+      + '<td class="mono" style="color:var(--tx3)">'+esc(f.updated)+'</td>'
+      + '<td><span class="sbar" style="width:'+(sc||0)*0.9+'px"></span> <span class="mono">'+(sc==null?"—":sc.toFixed(1))+'</span></td>'
+      + '<td class="mono">'+(f.weight*100).toFixed(0)+'%</td>'
+      + '<td><span class="chip '+(f.direction=="正"?"dn":"up")+'">'+f.direction+'</span></td></tr>';
+  }).join("");
+}
+function renderLiquidity(l){
+  $("ldNum").textContent = l.index; $("ldNum").className = "gnum " + gcls(l.band);
+  $("ldBand").textContent = "流动性指数 · " + bandTxt(l.band) + (l.asof ? "（截至 " + l.asof + "，日频因子公共覆盖日）" : "");
+  $("ldMk").style.left = "calc(" + l.index + "% - 1px)";
+  $("ldRows").innerHTML = factorRows(l.factors);
+  $("ldStatus").innerHTML = l.status_rows.map(function(r){
+    return '<span class="chip">'+esc(r.k)+'：'+esc(r.v)+'</span>';
+  }).join("");
+  var dd = l.daily || {};
+  $("ldDaily").innerHTML = dd.asof
+    ? '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      + '<span class="chip">数据录入刷新至 '+esc(dd.asof)+'</span>'
+      + '<span class="chip">20 日均额 '+esc(dd.amt20_yi)+' 亿</span>'
+      + '<span class="chip">120 日均额 '+esc(dd.amt120_yi)+' 亿</span>'
+      + '<span class="chip">量能比 '+esc(dd.liangbi)+'×</span>'
+      + '<span class="chip">两融时点 '+esc(dd.margin_ts)+'（缺口 '+esc(dd.margin_gap_days)+' 天）</span>'
+      + '<span class="chip">10Y 时点 '+esc(dd.cn10y_ts)+'</span></div>'
+      + '<div style="font-size:11px;color:var(--tx3);margin-top:6px">'+esc(dd.note||"")+'</div>'
+    : '';
+}
+function renderProsperity(p){
+  $("jqNum").textContent = p.index; $("jqNum").className = "gnum " + gcls(p.band);
+  $("jqBand").textContent = "景气度预期指数 · " + bandTxt(p.band);
+  $("jqMk").style.left = "calc(" + p.index + "% - 1px)";
+  $("jqRows").innerHTML = factorRows(p.factors);
+  $("jqCtx").innerHTML = p.context_rows.map(function(r){
+    return '<tr><td>'+esc(r.name)+'</td><td class="mono">'+esc(r.value)+'</td>'
+      + '<td class="mono" style="color:var(--tx3)">'+esc(r.period)+'</td>'
+      + '<td style="color:var(--tx3)">'+esc(r.note)+'</td></tr>';
+  }).join("");
+  var dd = p.daily || {};
+  $("jqDaily").innerHTML = dd.asof
+    ? '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      + '<span class="chip">数据录入刷新至 '+esc(dd.asof)+'</span>'
+      + '<span class="chip">M1 时点 '+esc(dd.m1_ts)+'（发布缺口 '+esc(dd.m1_gap_days)+' 天）</span></div>'
+      + '<div style="font-size:11px;color:var(--tx3);margin-top:6px">'+esc(dd.note||"")+'</div>'
+    : '';
+}
+function renderSources(ss){
+  $("srcRows").innerHTML = ss.map(function(s){
+    var dot = s.status=="ok"?"🟢":(s.status=="warn"?"🟡":"🔴");
+    var warn = s.status!="ok" ? ' style="background:rgba(245,69,92,.05)"' : '';
+    return '<tr'+warn+'><td>'+esc(s.name)+'</td><td>'+dot+'</td>'
+      + '<td class="mono" style="color:var(--tx3)">'+esc(s.ts)+'</td>'
+      + '<td style="color:var(--tx3)">'+esc(s.note)+'</td>'
+      + '<td style="color:var(--tx3)">'+esc(s.fallback||"—")+'</td></tr>';
+  }).join("");
+}
+/* 板块分析（实时刷新 + 结论 + 三个支持论点） */
+function renderBoards(b){
+  var bb = (b && b.boards) || {}, lst = bb.list || [];
+  var u = bb.up, dn = bb.down, tot = bb.total, div = bb.divergence;
+  if(!lst.length){
+    $("bdConcl").innerHTML = '板块明细未取得（' + esc(bb.ts ? ("时点 "+bb.ts) : "新浪行业源不可达") + '）';
+    $("bdPoints").innerHTML = ""; $("bdTop").innerHTML = ""; $("bdBottom").innerHTML = ""; $("bdNote").textContent = "";
+    return;
+  }
+  var share = (tot ? Math.round(u/tot*100) : null);
+  var tone = (share!=null && share>=60) ? "gok" : ((share!=null && share>=40) ? "gneu" : "gwarn");
+  var head = share>=60 ? "行业普涨、宽度健康" : (share>=40 ? "结构性分化、以主线轮动为主" : "行业普跌、防守为上");
+  $("bdConcl").innerHTML = '结论：<b class="'+tone+'" style="font-weight:700">'+head+'</b>'
+    + '（'+u+'/'+tot+' 行业上涨，占 '+share+'%；分化度 '+esc(div)+'pp）'
+    + '　最强 <b>'+esc(bb.strongest)+'</b> · 最弱 <b>'+esc(bb.weakest)+'</b>'
+    + '<div style="margin-top:5px;font-size:11.5px;color:var(--tx3)">时点 '+esc(bb.ts)+' · 每次「数据录入（全管线）」实抓刷新</div>';
+  var pcts = lst.map(function(x){return x.pct});
+  var srt = pcts.slice().sort(function(a,b){return a-b});
+  var med = srt.length%2 ? srt[(srt.length-1)/2] : (srt[srt.length/2-1]+srt[srt.length/2])/2;
+  var f = (ST.ashare && ST.ashare.analysis || {}).forecast || {};
+  var hold = ((ST.policy && ST.policy.industry || {}).holdings) || [];
+  var htop = hold.filter(function(h){return h.industry_pct!=null}).slice(0,3)
+                .map(function(h){return esc(h.name)+'（'+esc(h.industry||"—")+' '+sgn(h.industry_pct)+'%）'}).join("　");
+  var points = [
+    {lb:"论点一 · 强弱极值", vl:esc(bb.strongest).split(" ")[1]||"—", sb:"最强 "+esc(bb.strongest)+" / 最弱 "+esc(bb.weakest)+"，分化度 "+esc(div)+"pp"},
+    {lb:"论点二 · 板块宽度", vl:(share==null?"—":share+"%"), sb:"49 行业中涨 "+u+" / 跌 "+dn+"；中位涨幅 "+sgn(med)+"%"},
+    {lb:"论点三 · 持仓所处行业", vl:(htop?htop.split("（")[0]:"—"), sb:htop || "持仓名单未同步（out/watchlist.json）"}
+  ];
+  $("bdPoints").innerHTML = points.map(function(o){
+    return '<div class="stat"><div class="lb">'+o.lb+'</div><div class="vl" style="font-size:15px">'+o.vl+'</div><div class="sb">'+o.sb+'</div></div>';
+  }).join("");
+  var row = function(x){
+    var c = x.pct>0?"up":(x.pct<0?"dn":"flat");
+    var w = Math.min(120, Math.abs(x.pct)*22);
+    return '<tr><td>'+esc(x.name)+'</td><td class="mono '+c+'">'+sgn(x.pct)+'% <span class="sbar" style="width:'+w+'px"></span></td></tr>';
+  };
+  $("bdTop").innerHTML = (bb.top||[]).map(row).join("");
+  $("bdBottom").innerHTML = (bb.bottom||[]).map(row).join("");
+  $("bdNote").textContent = "板块明细口径：新浪 49 行业当日涨跌幅（未复权）；与全市场宽度（hs_a 全量）交叉验证"
+    + (f.label ? ("；A 股快照趋势判断：" + f.label) : "") + "。";
+}
+/* 政策与制度环境（当前仅保留对外环境外部指标） */
+function renderPolicyExtra(){
+  var p = ST.policy || {}, ext = p.external || [];
+  var MEAN = {"美元指数":"上行→压制人民币与新兴市场估值、北向偏谨慎；下行→利多风险资产",
+              "布伦特原油":"上行→输入型通胀与石化链成本压力；下行→缓解通胀压力、利好下游",
+              "Comex 黄金":"上行→避险/降息预期升温；下行→风险偏好回升",
+              "美铜":"上行→工业需求与全球制造业预期改善；下行→需求走弱信号",
+              "日经225":"走强→亚太风险偏好回暖（隔夜传导链）",
+              "韩国综合(EWY 代理)":"韩国出口链（半导体/汽车）景气代理，走强利多 A 股电子链"};
+  var fomc = (p.events||[]).filter(function(e){return (e.name||"").indexOf("FOMC")>=0}).pop();
+  var concl = [];
+  if(fomc) concl.push("<b>FOMC 基准利率</b> 最新 " + esc(fomc.value) + "%（" + esc(fomc.date) + "，"
+                      + esc(fomc.surprise||"—") + "）");
+  ext.forEach(function(x){
+    if(["美元指数","布伦特原油","Comex 黄金","美铜"].indexOf(x.name)>=0 && x.pct!=null){
+      concl.push("<b>"+esc(x.name)+"</b> " + (x.pct>0?"上行":"下行") + "（" + sgn(x.pct) + "%）");
+    }
+  });
+  var apac = ext.filter(function(x){return x.kind=="亚太" && x.pct!=null})
+                .map(function(x){return esc(x.name)+" "+sgn(x.pct)+"%"});
+  $("policyConcl").innerHTML = concl.length
+    ? "外部环境结论：" + concl.join("；") + "。" + (apac.length?("亚太："+apac.join("、")+"。"):"")
+    : "外部指标暂不可达（见数据质量台账）";
+  $("policyExternal").innerHTML = ext.length ? ext.map(function(x){
+    var c = x.pct==null ? "flat" : (x.pct>0?"up":"dn");
+    return '<div class="stat"><div class="lb">'+esc(x.name)+' <span style="color:var(--tx3)">'+esc(x.kind||"")+'</span></div>'
+      + '<div class="vl '+c+'">'+esc(x.close==null?"—":x.close)+'</div>'
+      + '<div class="sb">'+(x.pct==null?"—":sgn(x.pct)+"%")+' · '+esc(x.date||x.ts||"")+'</div>'
+      + '<div style="font-size:10.5px;color:var(--tx3);margin-top:5px">'+esc(MEAN[x.name]||"")+'</div></div>';
+  }).join("") : '<div style="color:var(--tx3);font-size:11.5px">外部指标源不可达</div>';
+  $("policyExternalNote").textContent = "外部指标源：" + esc(p.source||"") + " · 时点 " + esc(p.asof||"—")
+    + (p.notes && p.notes.length ? ("　降级留痕：" + p.notes.slice(0,2).join("；")) : "");
+}
+function renderPS(){
+  var p = ST.policy||{}, b = ST.breadth||{};
+  $("sentiStats").innerHTML = [
+    {lb:"涨跌比", vl:(b.ratio==null?"—":b.ratio+"∶1"), sb:"涨 "+(b.up||0)+" / 跌 "+(b.down||0)+" / 平 "+(b.flat||0)},
+    {lb:"上涨占比", vl:(b.up_pct==null?"—":b.up_pct+"%"), sb:"框架档位 "+(b.up_pct==null?"—":(b.up_pct>=60?"🟢":(b.up_pct>=40?"🟡":"🔴")))},
+    {lb:"涨停 / 跌停", vl:(b.zt||0)+" / "+(b.dt||0), sb:"±9.8% 口径"},
+    {lb:"涨≥5% / 跌≤5%", vl:(b.up5||0)+" / "+(b.dn5||0), sb:"极端动量家数"}
+  ].map(function(o){return '<div class="stat"><div class="lb">'+o.lb+'</div><div class="vl">'+o.vl+'</div><div class="sb">'+o.sb+'</div></div>'}).join("");
+  var bb = b.boards;
+  $("sentiExtra").innerHTML = bb
+    ? '<span class="chip">板块宽度：涨 '+bb.up+' / 跌 '+bb.down+'（'+bb.total+' 行业）</span> '
+      + '<span class="chip">行业分化度：'+bb.divergence+'pp</span> '
+      + '<span class="chip">最强 '+esc(bb.strongest)+'</span> <span class="chip">最弱 '+esc(bb.weakest)+'</span>'
+    : '<span class="chip">板块宽度未取得</span>';
+  if(b.pages) $("sentiExtra").innerHTML += '<div style="font-size:10.5px;color:var(--tx3);margin-top:6px">hs_a 扫描 '+b.pages+' 页 · '+b.ts+'</div>';
+}
+/* WB_REPORT_DIR 里有日报时才显示入口 */
+fetch("/api/health").then(function(r){ return r.json(); }).then(function(h){
+  if(h.report) $("reportLink").style.display = "";
+}).catch(function(){});
+
+function renderAll(){
+  renderMeta(ST.meta); renderWeather(ST.weather); renderAshare(ST.ashare); renderPS();
+  renderPolicyExtra(); renderBoards(ST.breadth||{});
+  renderLiquidity(ST.liquidity); renderProsperity(ST.prosperity); renderSources(ST.sources);
+}
+
+/* ---------- 历史累计曲线（SVG，零依赖 · 月度节点 + 悬停读数 + 坐标轴美化） ----------
+ *  ① 横轴改为「自然月」等距布局，每月一个锚点，标签不重叠；日频值在月内按
+ *     「取当月最后一个交易日」落到锚点上，保证每月都有一个可停留的节点。
+ *  ② 新增悬停交互：鼠标移到任意位置→ 十字准线 + 最近月度节点高亮 + 浮层读数。
+ *  ③ 纵轴加单位与档位带标注（0–100 分位），横轴加月份/年份层次。
+ *  ④ 线宽/圆点/网格重新配比，深色背景下更清晰；数据缺失处断线并标注。
+ */
+var HIST_MONTHS = [];   // 当前视图的月度锚点缓存，供 tooltip 复用
+
+//把日频序列压成「每月最后一个交易日」的单点序列
+function toMonthly(dates, byDate){
+  var m = {}, order = [];
+  for(var i=0;i<dates.length;i++){
+    var d = dates[i], v = byDate[d];
+    if(v==null) continue;
+    var ym = d.slice(0,7);
+    if(!(ym in m)) order.push(ym);
+    m[ym] = {ym:ym, date:d, v:v};          // 后来的覆盖前面的 → 天然是「当月最后交易日」
+  }
+  var out = [];
+  for(var k=0;k<order.length;k++) out.push(m[order[k]]);
+  return out;
+}
+
+function fmtMonth(ym){
+  var y = ym.slice(0,4), m = +ym.slice(5,7);
+  return {y:y, m:m, s:(m===1? y : ""), label:(m+"月"), full:y+"-"+ym.slice(5,7)};
+}
+
+function drawHist(){
+  if(!HIST) return;
+  var mode = $("histSel").value;
+  var base = mode=="dual" ? HIST["景气"] : HIST.scores[mode];
+  if(!base || !base.dates || !base.dates.length){
+    $("chartBox").innerHTML = '<div style="padding:40px;text-align:center;color:var(--tx3);font-size:12px">该序列暂无数据</div>';
+    $("chartLegend").innerHTML = ""; return;
+  }
+  var V1 = {}, V2 = {};
+  base.v.forEach(function(v,i){ if(v!=null) V1[base.dates[i]]=v; });
+  if(mode=="dual") HIST["流动性"].v.forEach(function(v,i){ if(v!=null) V2[HIST["流动性"].dates[i]]=v; });
+
+  // 区间按钮改为「按月」。先压成月度锚点，再取尾部 N 个月，
+  // 否则「近1年」在日频下是250根、压成月后只剩 ~12 个点，取尾部才对得上。
+  var m1 = toMonthly(base.dates, V1), m2 = mode=="dual" ? toMonthly(base.dates, V2) : [];
+  if(histRange>0 && m1.length>histRange) m1 = m1.slice(-histRange);
+  var m2byYm = {}; m2.forEach(function(r){ m2byYm[r.ym]=r; });
+  HIST_MONTHS = m1.map(function(r){
+    var b = m2byYm[r.ym];
+    return {ym:r.ym, date:r.date, v1:r.v, v2:b?b.v:null, v2date:b?b.date:null};
+  });
+  var P = HIST_MONTHS, n = P.length;
+  if(!n){
+    $("chartBox").innerHTML = '<div style="padding:40px;text-align:center;color:var(--tx3);font-size:12px">该区间无有效数据</div>';
+    return;
+  }
+
+  var W=1160, Hh=360, pl=52, pr=16, pt=18, pb=38;
+  var iw = W-pl-pr, ih = Hh-pt-pb;
+  var x = function(i){ return pl + (n===1? iw/2 : i*iw/(n-1)); };
+  var y = function(v){ return pt + (1-v/100)*ih; };
+
+  var g = '';
+  // ---- 纵轴：0–100 分位 + 档位带 ----
+  var bands = [
+    {lo:80, hi:100, c:"rgba(48,209,88,.10)",  lb:"强"},
+    {lo:60, hi:80,  c:"rgba(10,132,255,.08)", lb:""},
+    {lo:40, hi:60,  c:"rgba(255,159,10,.10)", lb:"中性 40–60"},
+    {lo:20, hi:40,  c:"rgba(10,132,255,.08)", lb:""},
+    {lo:0,  hi:20,  c:"rgba(255,69,58,.08)",  lb:"弱"}
+  ];
+  bands.forEach(function(b){
+    g += '<rect x="'+pl+'" y="'+y(b.hi).toFixed(1)+'" width="'+iw+'" height="'+((y(b.lo)-y(b.hi))).toFixed(1)+'" fill="'+b.c+'"/>';
+  });
+  [0,20,40,50,60,80,100].forEach(function(v){
+    var yy = y(v).toFixed(1);
+    var strong = (v===0||v===50||v===100);
+    g += '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="'+(strong?'#39414d':'#252b34')+'" stroke-width="1"'
+      +  (v===50?' stroke-dasharray="5 4"':'')+'/>';
+    g += '<text x="'+(pl-10)+'" y="'+(+yy+4)+'" fill="'+(strong?'#9aa8ba':'#67758a')+'" font-size="10.5" '
+      +  'font-family="ui-monospace,SFMono-Regular,Menlo,monospace" text-anchor="end">'+v+'</text>';
+  });
+  // 纵轴轴名
+  g += '<text x="14" y="'+(pt+ih/2)+'" fill="#67758a" font-size="10.5" text-anchor="middle" '
+    + 'transform="rotate(-90 14 '+(pt+ih/2)+')">滚动 5 年分位（0–100）</text>';
+
+  // ---- 横轴：月份 + 年份层次 ----
+  var step = Math.max(1, Math.ceil(n/14));     // 保证标签不重叠
+  P.forEach(function(p,idx){
+    var fm = fmtMonth(p.ym);
+    var xx = x(idx);
+    if(idx % step === 0 || fm.m===1){
+      var showYear = fm.m===1 && n>step;
+      g += '<line x1="'+xx.toFixed(1)+'" x2="'+xx.toFixed(1)+'" y1="'+pt+'" y2="'+(pt+ih)+'" stroke="#1b2027" stroke-width="1"/>';
+      g += '<text x="'+xx.toFixed(1)+'" y="'+(pt+ih+16)+'" fill="'+(fm.m===1?'#8e96a1':'#67758a')+'" font-size="10.5" '
+        +  'text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace">'+fm.label+'</text>';
+      if(showYear)
+        g += '<text x="'+xx.toFixed(1)+'" y="'+(pt+ih+30)+'" fill="#9aa8ba" font-size="11" font-weight="600" '
+          +  'text-anchor="middle">'+fm.y+'</text>';
+    }
+  });
+  // 年份分隔线
+  P.forEach(function(p,idx){
+    if(fmtMonth(p.ym).m===1 && idx>0)
+      g += '<line x1="'+x(idx).toFixed(1)+'" x2="'+x(idx).toFixed(1)+'" y1="'+pt+'" y2="'+(pt+ih)+'" stroke="#39414d" stroke-width="1"/>';
+  });
+  // 横轴轴名
+  g += '<text x="'+(pl+iw/2)+'" y="'+(Hh-2)+'" fill="#67758a" font-size="10.5" text-anchor="middle">自然月（每月节点 = 当月最后交易日）</text>';
+
+  // ---- 数据线 ----
+  var col1 = mode=="dual" ? "#ff9f0a" : "#38bdf8";
+  function line(getV, color){
+    var segs=[], cur=[];
+    for(var i2=0;i2<n;i2++){
+      var v = getV(i2);
+      if(v==null){ if(cur.length>1) segs.push(cur); cur=[]; }
+      else cur.push(x(i2).toFixed(1)+","+y(v).toFixed(1));
+    }
+    if(cur.length>1) segs.push(cur);
+    return segs.map(function(p){ return '<polyline fill="none" stroke="'+color+'" stroke-width="2" '
+      + 'stroke-linejoin="round" stroke-linecap="round" points="'+p.join(" ")+'"/>'; }).join("");
+      }
+  if(mode=="dual") g += line(function(i){return P[i].v2;}, "#38bdf8");
+  g += line(function(i){return P[i].v1;}, col1);
+
+  // ---- 月度节点圆点 ----
+  function dots(getV, color){
+    var s='';
+    for(var i3=0;i3<n;i3++){
+      var v=getV(i3); if(v==null) continue;
+      s += '<circle cx="'+x(i3).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="1.9" fill="'+color+'"/>';
+    }
+    return s;
+  }
+  if(mode=="dual") g += dots(function(i){return P[i].v2;}, "#38bdf8");
+  g += dots(function(i){return P[i].v1;}, col1);
+
+  // ---- 悬停层 ----
+  g += '<g id="histHover" style="display:none">'
+    +  '<line id="histVL" y1="'+pt+'" y2="'+(pt+ih)+'" stroke="#9aa8ba" stroke-width="1" stroke-dasharray="3 3"/>'
+    +  '<circle id="histDot" r="4.5" fill="none" stroke="#e8eef6" stroke-width="2"/>'
+    +  '<circle id="histDot2" r="3.5" fill="none" stroke="#38bdf8" stroke-width="2"/>'
+    +  '</g>';
+  g += '<rect id="histHit" x="'+pl+'" y="'+pt+'" width="'+iw+'" height="'+ih+'" fill="transparent" style="cursor:crosshair"/>';
+
+  // 读数浮层（HTML 覆盖层，便于排版）
+  var tip = '<div id="histTip" style="position:absolute;pointer-events:none;opacity:0;transition:opacity .1s;'
+    + 'background:rgba(20,23,29,.97);border:1px solid #39414d;border-radius:8px;padding:9px 11px;'
+    + 'font-size:11.5px;line-height:1.75;white-space:nowrap;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.55)"></div>';
+
+  $("chartBox").innerHTML = '<div id="histWrap" style="position:relative">'
+    + '<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;height:auto;display:block">'+g+'</svg>' + tip + '</div>';
+
+  // ---- 交互绑定 ----
+  (function(){
+    var wrap = $("histWrap"), svg = wrap.querySelector("svg");
+    var hit = $("histHit"), hv = $("histHover"), vl = $("histVL");
+    var dot = $("histDot"), dot2 = $("histDot2"), tipEl = $("histTip");
+    function move(ev){
+      var r = svg.getBoundingClientRect();
+      var sx = (ev.clientX - r.left) / r.width * W;
+      var idx = Math.round((sx - pl) / iw * (n-1));
+      idx = Math.max(0, Math.min(n-1, idx));
+      var p = P[idx];
+      hv.style.display = "";
+      vl.setAttribute("x1", x(idx).toFixed(1)); vl.setAttribute("x2", x(idx).toFixed(1));
+      dot.setAttribute("cx", x(idx).toFixed(1)); dot.setAttribute("cy", y(p.v1).toFixed(1));
+      if(p.v2!=null){ dot2.style.display=""; dot2.setAttribute("cx", x(idx).toFixed(1)); dot2.setAttribute("cy", y(p.v2).toFixed(1)); }
+      else dot2.style.display="none";
+
+      var rows = '<div style="color:#9aa8ba;font-weight:600;margin-bottom:4px">'+esc(p.ym)+'</div>';
+      rows += '<div style="color:#67758a;font-size:10.5px;margin-bottom:3px">基准交易日 '+esc(p.date)+'</div>';
+      if(mode=="dual"){
+        rows += row("#ff9f0a","景气度预期", p.v1);
+        rows += row("#38bdf8","流动性环境", p.v2);
+      } else {
+        rows += row(col1, mode, p.v1);
+      }
+      function row(c,name,v){
+        var band = v==null?"—":(v>=80?"强":(v>=60?"偏强":(v>=40?"中性":(v>=20?"偏弱":"弱"))));
+        return '<div style="display:flex;align-items:center;gap:6px">'
+          + '<span style="width:8px;height:8px;border-radius:50%;background:'+c+';display:inline-block"></span>'
+          + '<span style="color:#e8eef6;min-width:74px">'+esc(name)+'</span>'
+          + '<b style="font-family:ui-monospace,Menlo,monospace">'+(v==null?"—":v.toFixed(1))+'</b>'
+          + '<span style="color:#67758a">'+band+'</span></div>';
+      }
+      tipEl.innerHTML = rows;
+      tipEl.style.opacity = "1";
+      var px = x(idx)/W * r.width, py = y(p.v1)/Hh * r.height;
+      var tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+      var L = px + 14; if(L + tw > r.width) L = px - tw - 14;
+      var T = py - th - 10; if(T < 0) T = py + 16;
+      tipEl.style.left = Math.max(0,L) + "px";
+      tipEl.style.top  = T + "px";
+    }
+    hit.addEventListener("mousemove", move);
+    hit.addEventListener("mouseleave", function(){ hv.style.display="none"; tipEl.style.opacity="0"; });
+  })();
+
+  // ---- 图例 ----
+  var miss = HIST_MONTHS.filter(function(p){return mode=="dual" ? p.v2==null : false;}).length;
+  $("chartLegend").innerHTML = (mode=="dual"
+    ? '<span><span class="sw" style="background:#ff9f0a"></span>景气度预期</span><span><span class="sw" style="background:#38bdf8"></span>流动性环境</span><span>色带 = 五档（弱 &lt;20 / 偏弱 / 中性 40–60 / 偏强 / 强 &gt;80）</span>'
+    : '<span><span class="sw" style="background:'+col1+'"></span>'+esc(mode)+'（滚动 5 年分位）</span><span>色带 = 五档</span>')
+    + (miss? '<span style="color:var(--tx3)">'+miss+' 个月流动性缺值（断线）</span>':'')
+    + '<span>'+n+' 个月度节点 · '+esc(P[0].ym)+' → '+esc(P[n-1].ym)+'</span>'
+    + '<span style="color:var(--tx3)">鼠标移到曲线上可逐月读数</span>';
+  $("histRangeNote").textContent = "横轴按自然月等距（"+esc(P[0].ym)+" → "+esc(P[n-1].ym)
+    + "），每月节点取当月最后交易日 · 悬停查看逐月读数 · 全量口径见页底「数据来源与口径」";
+}
+
+function toggleHist(){
+  var sec = $("histSection");
+  sec.classList.toggle("hidden");
+  $("btnHist").textContent = sec.classList.contains("hidden") ? "📈 历史曲线" : "📈 收起曲线";
+  if(!sec.classList.contains("hidden") && !histLoaded){
+    setStatus("拉取历史序列…","busy");
+    fetch("/api/history/series").then(function(r){return r.json()}).then(function(j){
+      HIST = j; histLoaded = true; drawHist(); setStatus("历史曲线就绪（回放序列）","live");
+    }).catch(function(e){ setStatus("历史序列加载失败："+e,"err") });
+  } else if(!sec.classList.contains("hidden")) drawHist();
+}
+$("histSel").addEventListener("change", drawHist);
+document.querySelectorAll(".rbtn").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll(".rbtn").forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on"); histRange = parseInt(b.dataset.r); drawHist();
+  });
+});
+$("btnHist").addEventListener("click", toggleHist);
+
+/* ---------- 按钮 ---------- */
+function post(url, busy, done){
+  if (FILEMODE) { setStatus("请先运行 cargo run -p wb-api，再从它给出的地址打开本页","err"); return; }
+  var bi=$("btnIngest");
+  bi.disabled=true; setStatus(busy,"busy");
+  fetch(url,{method:"POST"}).then(function(r){return r.json().then(function(j){return {ok:r.ok, j:j}})})
+    .then(function(r){
+      if(!r.ok){ setStatus("失败："+(r.j.error||"")+" "+(r.j.log||"").slice(-200),"err"); return; }
+      ST=r.j; renderAll(); done();
+    })
+    .catch(function(e){ setStatus("请求失败："+e,"err") })
+    .finally(function(){ bi.disabled=false });
+}
+$("btnIngest").addEventListener("click", function(){
+  post("/api/pipeline/ingest","⚙ 数据录入中…（宏观采集+回放+实时行情/板块/政策/外部指标实抓，约 30–90 秒，勿关页）",function(){
+    setStatus("● 录入完成 · "+ST.meta.ingest_ts+"（三层时钟、板块、政策与外部指标已同步刷新）","live");
+    if(histLoaded){ HIST=null; histLoaded=false; toggleHist(); toggleHist(); }
+  });
+});
+/* 页底口径说明（全部 / 关键 / 收起） */
+function setCaliber(mode){
+  $("calAll").classList.toggle("hidden", mode!=="all");
+  $("calKey").classList.toggle("hidden", mode!=="key");
+  $("calHint").classList.toggle("hidden", mode!=="none");
+}
+$("btnCalAll").addEventListener("click", function(){ setCaliber("all") });
+$("btnCalKey").addEventListener("click", function(){ setCaliber("key") });
+$("btnCalClose").addEventListener("click", function(){ setCaliber("none") });
+
+if (FILEMODE) {
+  $("btnIngest").disabled = true;
+  setStatus("请先运行 cargo run -p wb-api，再从它给出的地址打开本页","err");
+} else {
+  fetch("/api/state/today").then(function(r){return r.json()}).then(function(j){
+    ST=j; renderAll();
+    setStatus("● 已载入 "+ST.meta.trade_date+" 快照 · 录入 "+ST.meta.ingest_ts,"live");
+  }).catch(function(e){ setStatus("暂无快照：请点击「⚙ 数据录入」（"+e+"）","err") });
+window.WBReloadData = function(){
+  fetch("/api/state/today").then(function(r){return r.json()}).then(function(j){
+    ST=j; renderAll(); setStatus("● 已同步最新数据 · "+ST.meta.generated_at,"live");
+  }).catch(function(){});
+};
+}
+</script>
+<script src="/settings.js"></script>
+</body></html>

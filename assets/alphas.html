@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpha 池 · 101 算法</title>
+<style>
+:root{
+  --bg:#0a0b0f; --bg2:#0e1014; --panel:#15171c; --panel2:#1a1d23; --panel3:#202329;
+  --line:#262a32; --line2:#30353e; --tx:#e8eef6; --tx2:#9aa8ba; --tx3:#67758a;
+  --up:#f5455c; --dn:#12b981; --gold:#0a84ff; --gold2:#5aa9ff; --cyan:#38bdf8;
+  --acc:#0a84ff; --acc2:#5aa9ff;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);
+  background-image:radial-gradient(1100px 520px at 12% -8%, rgba(10,132,255,.08), transparent 62%),
+                   radial-gradient(900px 460px at 92% 4%, rgba(56,189,248,.07), transparent 60%);
+  color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;padding:20px 18px 40px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1420px;margin:0 auto}
+header{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
+h1{font-size:23px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+h1 .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+h1 small{font-size:11px;font-weight:400;color:var(--tx3);font-family:var(--mono);letter-spacing:1px}
+.badges{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.badge{font-size:11px;padding:3px 9px;border-radius:4px;border:1px solid var(--line2);color:var(--tx2);background:var(--panel2)}
+.badge.warn{border-color:#2b4a6e;color:#7cc7f4;background:rgba(10,132,255,.08)}
+.panel{background:linear-gradient(180deg,var(--panel) 0%,var(--bg2) 100%);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:20px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.rbtn{font-size:11.5px;font-family:var(--mono);padding:4px 10px;border-radius:5px;border:1px solid var(--line2);
+  background:var(--panel3);color:var(--tx2);cursor:pointer}
+.rbtn.on{color:#0b1016;background:var(--gold2);border-color:var(--gold);font-weight:700}
+input.s{background:var(--panel3);border:1px solid var(--line2);border-radius:5px;color:var(--tx);
+  padding:5px 10px;font-size:12.5px;width:220px;font-family:inherit}
+.combo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.chip{display:inline-block;font-size:10.5px;padding:3px 9px;border-radius:10px;border:1px solid var(--line2);color:var(--tx2);background:var(--panel3);font-family:var(--mono)}
+.chip.on{border-color:rgba(56,189,248,.45);color:var(--cyan);background:rgba(56,189,248,.08)}
+.chip.engine{border-color:rgba(10,132,255,.45);color:var(--gold2);background:rgba(10,132,255,.08)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--panel3);text-align:left;padding:7px 9px;font-weight:600;color:var(--tx2);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+.fx{font-family:var(--mono);font-size:11px;color:var(--cyan);word-break:break-all;max-width:430px}
+.note{color:var(--tx2)} .logic{color:var(--tx3);font-size:11.5px}
+.grp{font-size:10.5px;font-family:var(--mono);color:var(--tx3)}
+/* 因子可用性徽标（alpha_health.json → reco.json leaders.combo.health） */
+.hbadge{display:inline-block;font-size:9.5px;font-family:var(--mono);padding:0 4px;border-radius:3px;
+  margin-left:5px;vertical-align:1px;cursor:help;border:1px solid transparent}
+.hbadge.const{color:#e8c56a;border-color:rgba(232,197,106,.4);background:rgba(232,197,106,.08)}
+.hbadge.ins{color:#e08a8a;border-color:rgba(224,138,138,.4);background:rgba(224,138,138,.08)}
+.sel{transform:scale(1.15);accent-color:var(--cyan);cursor:pointer}
+.abtn{font-family:inherit;font-size:12.5px;font-weight:600;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,#5aa9ff,#0a84ff);border:0;border-radius:6px;padding:6px 14px}
+.abtn2{background:var(--panel3);color:var(--tx2);border:1px solid var(--line2)}
+.abtn:disabled{cursor:wait;opacity:.6} .abtn:hover{filter:brightness(1.08)}
+.lkrow{display:flex;gap:10px;align-items:baseline;border-bottom:1px dashed var(--line);padding:6px 0;font-size:12.5px;flex-wrap:wrap}
+.lkrow .sc{margin-left:auto;font-family:var(--mono);color:var(--cyan)}
+footer{border-top:1px solid var(--line);margin-top:24px;padding-top:14px;font-size:11.5px;color:var(--tx3);line-height:1.9}
+code{font-family:var(--mono);color:var(--tx2)}
+.hidden{display:none}
+/* 策略按钮悬停说明（定义 + 公式） */
+.tt{position:relative;display:inline-block}
+.ttbox{display:none;position:absolute;left:0;top:calc(100% + 7px);z-index:30;width:340px;padding:10px 12px;border-radius:8px;
+  border:1px solid var(--line2);background:var(--panel3);color:var(--tx2);font-size:11.5px;line-height:1.75;
+  box-shadow:0 12px 30px rgba(0,0,0,.55);white-space:normal;text-align:left}
+.ttbox b{color:var(--gold2)} .ttbox i{color:var(--tx3);font-style:normal}
+.ttbox .fo{display:block;margin-top:5px;color:var(--cyan);font-family:var(--mono);font-size:11px;word-break:break-all}
+.tt:hover .ttbox{display:block}
+/* 算法池分组折叠 */
+.pgrp{border:1px solid var(--line);border-radius:8px;margin-bottom:9px;overflow:hidden;background:rgba(255,255,255,.012)}
+.pgh{display:flex;align-items:center;gap:9px;padding:8px 11px;cursor:pointer;background:var(--panel3);user-select:none}
+.pgh:hover{background:var(--panel2)}
+.pgh .ar{color:var(--cyan);font-family:var(--mono);font-size:11px;width:12px;display:inline-block;transition:transform .15s}
+.pgh.open .ar{transform:rotate(90deg)}
+.pgh b{font-size:12.5px}
+.pgh .gc{font-size:10.5px;color:var(--tx3);font-family:var(--mono);margin-left:auto}
+.pgb{padding:0 2px 4px}
+.pgb.hide{display:none}
+.cin{background:var(--panel3);border:1px solid var(--line2);border-radius:5px;color:var(--tx);padding:5px 9px;font-size:12.5px;width:100%;font-family:inherit}
+.kpi{color:var(--up);font-weight:800;font-size:15px;font-family:var(--mono)}
+.kpilb{color:var(--up);font-weight:800}
+@media(max-width:760px){
+  body{padding:10px 8px 30px;font-size:13px}
+  h1{font-size:18px} .meta{text-align:left}
+  .wrap{max-width:100%}
+  .g8,.g6,.g5,.g4,.g3{grid-template-columns:repeat(2,1fr)!important}
+  .cards,.picks,.views,.g2{grid-template-columns:1fr!important}
+  .panel{padding:10px;overflow-x:auto}
+  table{font-size:11px}
+  .btn{padding:6px 10px;font-size:12px}
+  .hint{display:none}
+  .toolbar{padding:8px;gap:8px}
+  .gwrap{grid-template-columns:1fr!important}
+  .hrow{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><span class="dot"></span>Alpha 算法池<small>101 FORMULAIC ALPHAS</small></h1>
+  <div class="badges">
+    <span class="badge">勾选 = 加入自选组合（草稿存本地，「💾 保存组合」才写入引擎）</span>
+    <span class="badge">算法池按类型折叠：点分组标题展开 / 收起；搜索时自动展开命中分组</span>
+  </div>
+</header>
+
+<section id="macroCtx" class="hidden">
+  <div class="panel" style="padding:10px 14px;border-color:rgba(56,189,248,.3)">
+    <div style="font-size:12px;color:var(--tx2)" id="macroCtxBody">宏观档位加载中…</div>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><h2>当前组合</h2><span class="en">Active Combo</span>
+    <span class="note">推荐池的龙头筛选按此组合执行；策略按钮鼠标停留可看定义与公式</span></div>
+  <div class="panel">
+    <div class="combo" id="comboChips"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0" id="stratToggles">
+      <span style="font-size:11px;color:var(--tx3);font-weight:600">技术形态策略：</span>
+    </div>
+    <div id="syncTip" style="font-size:11px;color:var(--cyan);margin-bottom:6px">勾选/取消只改本地暂存——「💾 保存组合」写入引擎，「⟳ 保存并刷新推荐池」联动重算龙头推荐并在下方展示结果</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
+      <button id="btnSaveCombo" class="abtn" type="button">💾 保存组合</button>
+      <button id="btnLinkReco" class="abtn abtn2" type="button">⟳ 保存并刷新推荐池</button>
+      <span id="alphaStatus" class="mono" style="font-size:11px;color:var(--tx3)"></span>
+    </div>
+    <div id="linkResult" class="panel hidden" style="margin-top:10px"></div>
+    <div style="font-size:11.5px;color:var(--tx3)">截面排名和行业中性化都在龙头股池内计算；没有成交额时，vwap 用（高+低+收）/3 近似；#56 需要市值，暂不计算；
+    勾选不会立即改变筛选结果，实际筛选以组合内可实算项为准。<br>
+    <span style="color:var(--tx2)">因子可用性</span>（用合成数据逐个试算的结果）：
+    <span class="hbadge const" title="该因子在合成数据上所有股票取值相同，无法用来排序">恒定</span>
+    结构性退化，引擎自动跳过；
+    <span class="hbadge ins" title="没有结果：缺少字段（如 #56 需要市值），或窗口内的相关系数没有定义">无结果</span>
+    数据不足，暂不可实算。无徽标 = 可算。</div>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><h2>算法池</h2><span class="en">Pool</span>
+    <span class="note" id="cnt"></span></div>
+  <div class="panel">
+    <div class="toolbar">
+      <input class="s" id="q" placeholder="搜索：公式 / 注释 / 通俗解释…">
+      <button class="rbtn on" data-g="全部">全部</button>
+      <span id="grpBtns" style="display:contents"></span>
+      <button class="rbtn" id="btnExpAll" type="button">展开全部</button>
+      <button class="rbtn" id="btnColAll" type="button">收起全部</button>
+    </div>
+    <div id="poolBox"></div>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><h2>手工录入 Alpha 因子</h2><span class="en">Manual Alpha Input</span>
+    <span class="note">字段格式与算法池完全一致；录入后归入「自定义」分组，随池一起折叠展示</span></div>
+  <div class="panel">
+    <div style="display:grid;grid-template-columns:110px 1fr;gap:9px 12px;align-items:center;max-width:1100px">
+      <div style="font-size:12px;color:var(--tx2)">编号 #</div>
+      <div><input class="cin" id="cfN" placeholder="留空自动分配 C1、C2…" style="max-width:220px"></div>
+      <div style="font-size:12px;color:var(--tx2)">分组</div>
+      <div><input class="cin" id="cfG" value="自定义" style="max-width:220px"></div>
+      <div style="font-size:12px;color:var(--tx2)">公式</div>
+      <div><input class="cin" id="cfF" placeholder="例：rank(ts_delta(close,5)) - rank(vwap/close)"></div>
+      <div style="font-size:12px;color:var(--tx2)">注释</div>
+      <div><input class="cin" id="cfNt" placeholder="例：5 日价格动量与 vwap 偏离的横截面排序差"></div>
+      <div style="font-size:12px;color:var(--tx2)">通俗逻辑</div>
+      <div><input class="cin" id="cfL" placeholder="例：涨得稳且相对收盘价没被高估的股票更强势"></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:11px">
+      <button class="abtn" id="btnAddCu" type="button">＋ 加入算法池</button>
+      <button class="abtn abtn2" id="btnClrCu" type="button">清空录入</button>
+      <button class="abtn abtn2" id="btnDelCu" type="button">删除全部自定义因子</button>
+      <span id="cuStatus" style="font-size:11px;color:var(--tx3)"></span>
+    </div>
+    <div style="font-size:11.5px;color:var(--tx3);margin-top:8px">自定义因子仅在本浏览器登记（localStorage），用于记录与研究；
+    若需要引擎按该因子实际选股，需在 pipeline 中实现同名计算逻辑后再接线。</div>
+  </div>
+</section>
+
+<footer>
+  ① 论文核心结论可作组合构建参考：<b>Alpha 间平均两两相关性仅 15.9%</b>（多 alpha 组合可行）；收益与波动率呈缩放定律
+  <code>r ≈ σ^0.76</code>（波动率是收益核心解释变量）；换手率与收益无显著相关。
+  ② 延迟口径：Delay-0 = 当日数据当日交易（#42/#48/#53/#54），其余默认 Delay-1——本页按“信号日收盘后计算、次日执行”处理。
+  ③ 勾选只存在本浏览器；点「保存组合」后才生效，生效的组合显示在“当前组合”。
+  ④ 公式来自 Kakushadze（2015）<i>101 Formulaic Alphas</i>。已勾选且可算的因子与基础量价分等权合成，用于推荐页的龙头打分；形态策略按勾选执行。
+  ⑤ 「手工录入 Alpha 因子」仅登记在本地浏览器（localStorage），不参与引擎计算，删改只影响本机记录。
+</footer>
+</div>
+
+<script>
+var A=null, G="全部", Q="", $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s)}
+function combo(){
+  try{ return Object.assign({builtin:["量价原则","ATR 突破"], alphas:[]}, JSON.parse(localStorage.getItem("wb_alpha_combo")||"{}")); }
+  catch(e){ return {builtin:["量价原则","ATR 突破"], alphas:[]}; }
+}
+function comboLS(){
+  try{ return Object.assign({builtin:["量价原则","ATR 突破"], alphas:[]}, JSON.parse(localStorage.getItem("wb_alpha_combo")||"{}")); }
+  catch(e){ return {builtin:["量价原则","ATR 突破"], alphas:[]}; }
+}
+var SAVED = null, PENDING = null, RECO_STALE = false;   /* SAVED=引擎当前  PENDING=本地暂存  RECO_STALE=推荐池落后于组合 */
+function loadStates(){ SAVED = comboLS(); PENDING = JSON.parse(JSON.stringify(SAVED)); }
+function isDirty(){ return JSON.stringify((PENDING.alphas||[]).slice().sort()) !== JSON.stringify((SAVED.alphas||[]).slice().sort()); }
+function saveLocal(c){ localStorage.setItem("wb_alpha_combo", JSON.stringify(c)); }
+function saveCombo(c){                                  /* 写入引擎 */
+  return fetch("/api/alphas/combo",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({builtin:c.builtin, alphas:c.alphas, strategies:JSON.parse(localStorage.getItem("wb_strategies")||'["量价原则"]')})}).then(function(r){return r.json()});
+}
+function renderCombo(){
+  var c = PENDING || comboLS();
+  var dirty = SAVED && isDirty();
+  var html = c.builtin.map(function(x){ return '<span class="chip engine">⚙ '+esc(x)+'（基础 · 引擎执行）</span>'; }).join("");
+  html += c.alphas.map(function(n){
+    var on = SAVED && SAVED.alphas.indexOf(n) >= 0;
+    return '<span class="chip on">Alpha#'+n+'（'+(on ? "已生效" : "新增·未保存")+'）</span>';
+  }).join("");
+  if(SAVED) SAVED.alphas.filter(function(n){ return c.alphas.indexOf(n) < 0; }).forEach(function(n){
+    html += '<span class="chip" style="text-decoration:line-through;opacity:.6">Alpha#'+n+'（移除·未保存）</span>';
+  });
+  if(!c.alphas.length) html += '<span class="chip">未勾选自选因子——按默认量价+ATR 筛选</span>';
+  /* 因子健康汇总（可算 / 恒定 / 无结果） */
+  (function(){
+    var keys = Object.keys(HEALTH);
+    if(!keys.length) return;
+    var ok=0, ct=0, ins=0, err=0;
+    keys.forEach(function(k){ var v=HEALTH[k];
+      if(v==="ok") ok++; else if(v==="constant") ct++; else if(v==="insufficient") ins++; else err++; });
+    html += '<span class="chip" title="用合成数据试算：'+ok+' 个可算 · '+ct+' 个恒定 · '+ins+' 个无结果'+(err?' · '+err+' 个异常':'')+'">'
+      + '可算 <b style="color:var(--cyan)">'+ok+'</b>/101 · 恒定 '+ct+' · 无结果 '+ins+(err?' · 异常 '+err:'')+'</span>';
+  })();
+  CU_ON.forEach(function(id){
+    var it = CUSTOM.filter(function(a){ return String(a.n)===String(id); })[0];
+    html += '<span class="chip on">自定义 #'+esc(id)+(it ? '（'+esc(it.group)+'）' : '')+' · 本地登记</span>';
+  });
+  var st = document.getElementById("alphaStatus");
+  if(st){ st.textContent = dirty ? "● 有未保存变更" : (RECO_STALE ? "⚠ 推荐池未按当前组合重算——点「⟳ 保存并刷新推荐池」" : "");
+          st.style.color = dirty ? "" : (RECO_STALE ? "#f0b429" : ""); }
+}
+var EXP = {};                                   /* 分组展开状态（默认全部收起） */
+/* 因子健康分级 {编号: ok|constant|insufficient|error}，来自 alpha_health.py
+   alpha_health.json（经 reco.json leaders.combo.health 下发）。缺失 = 未跑过测试，不显示徽标。 */
+var HEALTH = {};
+/* 手工录入的自定义因子：仅本地登记，不参与引擎计算 */
+var CUSTOM = [], CU_ON = [];
+function loadCustom(){
+  try{ CUSTOM = JSON.parse(localStorage.getItem("wb_custom_alphas")||"[]") || []; }catch(e){ CUSTOM = []; }
+  try{ CU_ON = JSON.parse(localStorage.getItem("wb_custom_on")||"[]") || []; }catch(e){ CU_ON = []; }
+  CU_ON = CU_ON.filter(function(id){ return CUSTOM.some(function(a){ return String(a.n)===String(id); }); });
+}
+function saveCustom(){ try{ localStorage.setItem("wb_custom_alphas", JSON.stringify(CUSTOM)); }catch(e){} }
+function saveCustomOn(){ try{ localStorage.setItem("wb_custom_on", JSON.stringify(CU_ON)); }catch(e){} }
+function allGroups(){
+  var gs = [];
+  (A ? (A.alphas||[]) : []).concat(CUSTOM).forEach(function(a){ if(gs.indexOf(a.group)<0) gs.push(a.group); });
+  return gs;
+}
+function refreshGroups(){
+  if(!A) return;
+  var gs = allGroups(), cu = gs.indexOf("自定义");
+  if(cu >= 0){ gs.splice(cu,1); gs.push("自定义"); }
+  $("grpBtns").innerHTML = gs.map(function(g){ return '<button class="rbtn" data-g="'+esc(g)+'">'+esc(g)+'</button>'; }).join("");
+  document.querySelectorAll(".rbtn[data-g]").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".rbtn[data-g]").forEach(function(x){x.classList.remove("on")});
+      b.classList.add("on"); G = b.dataset.g; render();
+    });
+  });
+}
+function render(){
+  if(!A) return;
+  var c = PENDING || comboLS();
+  var all = (A.alphas||[]).concat(CUSTOM);
+  var hit = all.filter(function(a){
+    if(G!=="全部" && a.group!==G) return false;
+    if(!Q) return true;
+    return (a.formula+a.note+a.logic+("#"+a.n)).toLowerCase().indexOf(Q.toLowerCase())>=0;
+  });
+  $("cnt").textContent = "显示 " + hit.length + " / " + all.length + " 条 · 共 " +
+    (function(){var gs=[];all.forEach(function(a){if(gs.indexOf(a.group)<0)gs.push(a.group)});return gs.length})() + " 个分组";
+  var box = $("poolBox");
+  if(!hit.length){ box.innerHTML = '<div style="color:var(--tx3);font-size:12.5px;padding:10px 2px">没有匹配的因子</div>'; return; }
+  var order = [];
+  hit.forEach(function(a){ if(order.indexOf(a.group)<0) order.push(a.group); });
+  box.innerHTML = order.map(function(g){
+    var rows = hit.filter(function(a){ return a.group===g; });
+    var open = (G!=="全部" || Q) ? true : !!EXP[g];
+    var body = rows.map(function(a){
+      var cu = !/^\d+$/.test(String(a.n));
+      var on = cu ? (CU_ON.indexOf(a.n)>=0) : (c.alphas.indexOf(a.n)>=0);
+      /* 引擎因子的实测健康徽标（自定义因子无引擎实现，不标） */
+      var hb = "";
+      if(!cu){
+        var hs = HEALTH[String(a.n)];
+        if(hs === "constant") hb = '<span class="hbadge const" title="该因子在合成数据上所有股票取值相同，无法用来排序">恒定</span>';
+        else if(hs === "insufficient") hb = '<span class="hbadge ins" title="没有结果：缺少字段（如 #56 需要市值），或窗口内的相关系数没有定义">无结果</span>';
+        else if(hs === "error" || hs === "missing") hb = '<span class="hbadge ins" title="试算时报错">异常</span>';
+      }
+      return '<tr><td class="mono" style="color:var(--gold2)">'+esc(a.n)+hb+'</td>'
+        + '<td class="grp">'+esc(a.group)+'</td>'
+        + '<td><input type="checkbox" class="sel" data-n="'+esc(a.n)+'" '+(on?"checked":"")+'></td>'
+        + '<td class="fx">'+esc(a.formula)+'</td>'
+        + '<td class="note" style="max-width:330px">'+esc(a.note)+'</td>'
+        + '<td class="logic" style="max-width:260px">'+esc(a.logic)+'</td>'
+        + (cu ? '<td><button class="rbtn" type="button" data-delcu="'+esc(a.n)+'">删</button></td>' : '')
+        + '</tr>';
+    }).join("");
+    return '<div class="pgrp"><div class="pgh'+(open?' open':'')+'" data-g="'+esc(g)+'">'
+      + '<span class="ar">▶</span><b>'+esc(g)+'</b>'
+      + '<span class="gc">'+rows.length+' 条 · 点击'+(open?'收起':'展开')+'</span></div>'
+      + '<div class="pgb'+(open?'':' hide')+'"><div style="overflow-x:auto"><table><thead><tr>'
+      + '<th style="width:60px">#</th><th style="width:110px">分组</th><th style="width:120px">选入</th>'
+      + '<th>公式</th><th>注释</th><th>通俗逻辑</th>'
+      + (g==="自定义" ? '<th style="width:60px">操作</th>' : '')
+      + '</tr></thead><tbody>'+body+'</tbody></table></div></div></div>';
+  }).join("");
+  box.querySelectorAll(".pgh").forEach(function(h){
+    h.addEventListener("click", function(){
+      var g = h.dataset.g;
+      if(G!=="全部" || Q) return;                 /* 过滤/搜索态下保持展开 */
+      EXP[g] = !EXP[g]; render();
+    });
+  });
+  box.querySelectorAll("input.sel").forEach(function(cb){
+    cb.addEventListener("change", function(){
+      var raw = String(cb.dataset.n);
+      if(/^\d+$/.test(raw)){
+        var n = parseInt(raw);
+        if(cb.checked){ if(PENDING.alphas.indexOf(n)<0) PENDING.alphas.push(n); }
+        else { PENDING.alphas = PENDING.alphas.filter(function(x){return x!==n}); }
+        PENDING.alphas.sort(function(a,b){return a-b});
+      } else {
+        if(cb.checked){ if(CU_ON.indexOf(raw)<0) CU_ON.push(raw); }
+        else { CU_ON = CU_ON.filter(function(x){ return x!==raw; }); }
+        saveCustomOn();
+      }
+      renderCombo(); render();
+    });
+  });
+  box.querySelectorAll("[data-delcu]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.dataset.delcu;
+      CUSTOM = CUSTOM.filter(function(a){ return String(a.n)!==id; });
+      CU_ON = CU_ON.filter(function(x){ return x!==id; });
+      saveCustom(); saveCustomOn();
+      $("cuStatus").textContent = "已删除自定义因子 " + id;
+      renderCombo(); render();
+    });
+  });
+}
+fetch("/api/alphas").then(function(r){return r.json()}).then(function(j){
+  A=j;
+  loadCustom(); loadStates(); refreshGroups();
+  $("q").addEventListener("input", function(){ Q=this.value; render(); });
+  renderCombo(); render(); renderStratToggles();
+  syncFromEngine();
+}).catch(function(e){
+  document.body.insertAdjacentHTML("afterbegin", '<div class="panel">加载失败：'+e+'</div>');
+});
+
+/* 引擎 alpha_combo.json 是唯一权威：启动/切页签广播时以服务端回填 SAVED 与策略选择（localStorage 仅草稿缓存） */
+function applyEngineCombo(c){
+  SAVED = {builtin: c.builtin||["量价原则","ATR 突破"],
+           alphas: (c.alphas||[]).slice().sort(function(a,b){return a-b}),
+           strategies: (c.strategies&&c.strategies.length) ? c.strategies : ["量价原则"]};
+  saveLocal(SAVED);
+  PENDING = JSON.parse(JSON.stringify(SAVED));
+  SEL_STRATS = SAVED.strategies.slice();
+  localStorage.setItem("wb_strategies", JSON.stringify(SEL_STRATS));
+  renderCombo(); render(); renderStratToggles();
+}
+function syncFromEngine(){
+  return fetch("/api/alphas/combo").then(function(r){return r.json()}).then(function(c){
+    applyEngineCombo(c);
+    return fetch("/api/reco/state").then(function(r){return r.json()});
+  }).then(function(j){
+    var used=(((j||{}).leaders||{}).combo||{}).alphas||[];
+    RECO_STALE = used.slice().sort(function(a,b){return a-b}).join(",") !== SAVED.alphas.join(",");
+    /* 取因子健康分级，用于算法池徽标 */
+    HEALTH = (((j||{}).leaders||{}).combo||{}).health || {};
+    renderCombo(); render();
+  }).catch(function(){});
+}
+window.WBReloadData = function(){ syncFromEngine(); if(typeof loadMacroCtx === "function") loadMacroCtx(); };
+
+var SEL_STRATS = JSON.parse(localStorage.getItem("wb_strategies")||'["量价原则"]');
+var ALL_STRATS = ["量价原则","ATR 突破","W双底","头肩底","箱体突破","圆弧底","均线多头+回踩","SEPA趋势模板"];
+/* 各形态策略的定义与判据（工作台口径：判据用于推荐池筛选说明，公式为判定表达） */
+var STRAT_DEF = {
+  "量价原则": { d:"以「价升量增、价跌量缩」为核心的多头确认，配合均线方向与相对强度排序。",
+               f:"score = z(Δclose_5) + z(vol_5/vol_20) + z(close/MA20−1)；需 close>MA20 且 vol_5>vol_20" },
+  "ATR 突破": { d:"用 ATR（平均真实波幅）做波动率标尺，突破幅度必须超过设定倍数才算有效突破，过滤平淡假突破。",
+               f:"ATR14 = mean(TR)，TR = max(H−L, |H−C₋₁|, |L−C₋₁|)；突破确认：close > 前高 + k·ATR14（k 默认 0.5）" },
+  "W双底":   { d:"两个相近低点构成的双底形态，颈线突破后确认反转，两底时间间隔越长越可靠。",
+               f:"|L1−L2| / L1 ≤ 3%，间隔 ≥ 15 交易日；突破确认：close > 颈线 + 0.5·ATR14" },
+  "头肩底":  { d:"左肩—头—右肩三低点结构，右肩高于头部，颈线突破为反转确认。",
+               f:"L_head < L_左肩, L_右肩；|L_左肩−L_右肩| / L_左肩 ≤ 5%；突破确认：close > 颈线" },
+  "箱体突破": { d:"价格在上下沿之间横盘震荡，放量突破上沿进入趋势段；箱体越久突破越有意义。",
+               f:"箱体宽度 (H−L)/L ≤ 12% 且持续 ≥ 20 日；突破确认：close > H 且 vol > 1.5·vol_20" },
+  "圆弧底":  { d:"底部缓慢抬升形成圆弧（碗形），波动率同步收敛后向上突破，属于温和反转形态。",
+               f:"近 20 日 close 的二阶差分 > 0 且 ATR20 逐级收敛；突破确认：close > MA20 且 MA20 转向上" },
+  "均线多头+回踩": { d:"MA5>MA10>MA20 多头排列，回踩 MA10/MA20 不破且缩量，为趋势中继买点。",
+               f:"MA5>MA10>MA20；回踩幅度 ≤ 0.5·ATR14；回踩量 < 0.7·vol_5；重新站上 MA5 触发" },
+  "SEPA趋势模板": { d:"趋势模板（Minervini SEPA 简化版）：价格站上中期均线、均线多头、相对强度领先、接近年内高点。",
+               f:"close > MA50 > MA150 > MA200；MA200 上行 ≥ 1 个月；RS ≥ 70 分位；离 52 周高点 ≤ 25%" }
+};
+function renderStratToggles(){
+  var box = document.getElementById("stratToggles");
+  if(!box) return;
+  box.innerHTML = '<span style="font-size:11px;color:var(--tx3);font-weight:600">技术形态策略：</span>' +
+    ALL_STRATS.map(function(s){
+      var on = SEL_STRATS.indexOf(s)>=0;
+      var dd = STRAT_DEF[s] || {d:"—", f:"—"};
+      return '<span class="tt"><button class="abtn'+(on?'':' abtn2')+'" style="padding:4px 10px;font-size:11.5px;'+
+        (on?'background:var(--acc);color:#fff;border-color:var(--acc);':'')+
+        '" onclick="toggleStratButton(\''+s+'\')">'+(on?'✅ ':'')+s+'</button>'
+        + '<span class="ttbox"><b>'+s+'</b><br>'+dd.d+'<span class="fo">'+dd.f+'</span></span></span>';
+    }).join(" ") +
+    '<span style="font-size:10.5px;color:var(--tx3);margin-left:8px">已选 '+SEL_STRATS.length+'/'+ALL_STRATS.length+' 策略 · Alpha 因子 '+PENDING.alphas.length+' 条</span>';
+}
+function toggleStratButton(s){
+  var i = SEL_STRATS.indexOf(s);
+  if(i>=0){ SEL_STRATS.splice(i,1); if(!SEL_STRATS.length) SEL_STRATS.push("量价原则"); }
+  else { SEL_STRATS.push(s); }
+  SEL_STRATS.sort();
+  localStorage.setItem("wb_strategies", JSON.stringify(SEL_STRATS));
+  renderStratToggles();
+}
+document.getElementById("btnSaveCombo").addEventListener("click", function(){
+  var b = this; b.disabled = true;
+  saveCombo(PENDING).then(function(j){
+    if(j.ok){ SAVED = JSON.parse(JSON.stringify(PENDING)); renderCombo();
+      document.getElementById("alphaStatus").textContent = "✅ 组合已保存（"+SAVED.alphas.length+" 个自选因子）· 点「⟳ 保存并刷新推荐池」联动";
+    } else { document.getElementById("alphaStatus").textContent = "保存失败"; }
+  }).catch(function(e){ document.getElementById("alphaStatus").textContent = "保存失败："+e; })
+  .finally(function(){ b.disabled = false; });
+});
+document.getElementById("btnLinkReco").addEventListener("click", function(){
+  var b = this; b.disabled = true;
+  var p = isDirty() ? saveCombo(PENDING).then(function(j){ SAVED = JSON.parse(JSON.stringify(PENDING)); renderCombo(); return j; })
+                    : Promise.resolve({ok:true});
+  p.then(function(){ document.getElementById("alphaStatus").textContent = "⟳ 推荐池重算中…（约 30–60 秒）";
+    return fetch("/api/pipeline/reco",{method:"POST"}).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); });
+  }).then(function(r){
+    if(!r.ok) throw new Error(r.j.error || "重算失败");
+    var L = r.j.leaders || {};
+    var rt = L.rotation || {};
+    var rows = (L.picks||[]).map(function(p,i){
+      var rotc = (p.rot_pct!=null ? '<span class="chip">'+esc(p.industry)+' 今日 '+(p.rot_pct>0?"+":"")+p.rot_pct+'%</span>'
+                  + (p.rot_inflow!=null ? '<span class="chip">主力 '+(p.rot_inflow>=0?"+":"")+(p.rot_inflow/1e8).toFixed(1)+'亿</span>' : "") : "");
+      return '<div class="lkrow"><span class="chip">#'+(i+1)+'</span><b>'+esc(p.name)+'</b>'
+        + '<span style="color:var(--tx3)">'+esc(p.industry)+' · '+esc(p.code)+'</span>'
+        + rotc
+        + (p.near ? '<span class="chip warn">观察位</span>' : '<span class="chip ok">突破确认</span>')
+        + '<span class="sc">组合分 '+p.score+'</span></div>';
+    }).join("");
+    var box = document.getElementById("linkResult");
+    box.className = "panel"; box.style.marginTop = "10px";
+    box.innerHTML = '<div style="font-size:12.5px;font-weight:650;color:var(--gold2);margin-bottom:6px">联动结果 · 推荐池龙头 Top3（组合：量价+ATR'
+      + ((L.combo && L.combo.alphas && L.combo.alphas.length) ? ' + Alpha '+L.combo.alphas.map(function(n){return "#"+n}).join(" ") : '')
+      + '）</div>' + (rows || '<div style="color:var(--tx3)">当期无满足条件的龙头</div>')
+      + '<div style="font-size:10.5px;color:var(--tx3);margin-top:8px">'
+      + (rt.asof ? '已按 '+esc(rt.asof)+' 板块轮动快照叠加排序（权重 ×'+(rt.weight!=null?rt.weight:"—")+'）' : '轮动快照不可用，按纯策略分排序')
+      + ' · 完整数据见「推荐池」页签 · 生成 '+esc(r.j.meta.generated_at)+'</div>';
+    document.getElementById("alphaStatus").textContent = "✅ 推荐池已按新组合刷新";
+  }).catch(function(e){ document.getElementById("alphaStatus").textContent = "刷新失败："+e.message; })
+  .finally(function(){ b.disabled = false; });
+});
+
+/* 手工录入 Alpha 因子（字段格式与算法池一致；仅本地登记） */
+function cuNextId(){
+  var mx = 0;
+  CUSTOM.forEach(function(a){ var m = String(a.n).match(/^C(\d+)$/); if(m) mx = Math.max(mx, parseInt(m[1])); });
+  return "C" + (mx + 1);
+}
+document.getElementById("btnAddCu").addEventListener("click", function(){
+  var id = $("cfN").value.trim() || cuNextId();
+  var g  = $("cfG").value.trim() || "自定义";
+  var f  = $("cfF").value.trim(), nt = $("cfNt").value.trim(), lg = $("cfL").value.trim();
+  if(!f){ $("cuStatus").textContent = "公式为必填"; return; }
+  if(CUSTOM.some(function(a){ return String(a.n)===id; })){ $("cuStatus").textContent = "编号 "+id+" 已存在，请换一个"; return; }
+  CUSTOM.push({ n:id, group:g, formula:f, note:nt, logic:lg });
+  CU_ON.push(id);
+  saveCustom(); saveCustomOn(); refreshGroups();
+  $("cfN").value = ""; $("cfF").value = ""; $("cfNt").value = ""; $("cfL").value = "";
+  $("cuStatus").textContent = "已加入「"+g+"」分组：" + id + "（默认勾选，本地登记）";
+  EXP[g] = true; renderCombo(); render();
+});
+document.getElementById("btnClrCu").addEventListener("click", function(){
+  $("cfN").value = ""; $("cfF").value = ""; $("cfNt").value = ""; $("cfL").value = ""; $("cfG").value = "自定义";
+  $("cuStatus").textContent = "录入区已清空";
+});
+document.getElementById("btnDelCu").addEventListener("click", function(){
+  if(!CUSTOM.length){ $("cuStatus").textContent = "当前没有自定义因子"; return; }
+  if(!window.confirm("将删除本机登记的 "+CUSTOM.length+" 条自定义因子（仅本地记录，不影响引擎数据）。确认删除？")) return;
+  CUSTOM = []; CU_ON = []; saveCustom(); saveCustomOn(); refreshGroups();
+  $("cuStatus").textContent = "已删除全部自定义因子"; renderCombo(); render();
+});
+document.getElementById("btnExpAll").addEventListener("click", function(){
+  allGroups().forEach(function(g){ EXP[g] = true; }); render();
+});
+document.getElementById("btnColAll").addEventListener("click", function(){
+  EXP = {}; Q = ""; G = "全部"; $("q").value = "";
+  document.querySelectorAll(".rbtn[data-g]").forEach(function(x){ x.classList.remove("on"); });
+  var b = document.querySelector('.rbtn[data-g="全部"]'); if(b) b.classList.add("on");
+  render();
+});
+</script>
+<script>
+/* §10.4 #1：宏观档位上下文条（读 latest.json，零新增采集）——KPI 红色加粗高亮，日期随数据同步 */
+function loadMacroCtx(){
+  return fetch("/api/state/today").then(function(r){return r.json()}).then(function(st){
+    var seg = document.getElementById("macroCtx");
+    var ld = st.liquidity||{}, jq = st.prosperity||{};
+    if(!seg || ld.index==null || jq.index==null) return;
+    seg.classList.remove("hidden");
+    var lb=(ld.band||{}).label||"—", jb=(jq.band||{}).label||"—";
+    var tdc=(st.meta||{}).trade_date||"—";
+    document.getElementById("macroCtxBody").innerHTML =
+      '<b style="color:var(--cyan)">宏观档位上下文</b>　流动性 <b class="kpi">'+esc(String(ld.index))+'</b>'
+      + '（<b class="kpilb">'+esc(lb)+'</b>）　·　景气 <b class="kpi">'+esc(String(jq.index))+'</b>'
+      + '（<b class="kpilb">'+esc(jb)+'</b>）'
+      + '<span style="color:var(--tx3);margin-left:10px">静态映射（<b style="color:#f0b429">未回测假设</b>，仅提示）：流动性&gt;60 宽松期 → 趋势/突破/动量类占优；&lt;40 收缩期 → 反转/低波类相对占优。</span>'
+      + '<span style="color:var(--tx3);display:block;margin-top:3px">日期口径：指数时点 <b style="color:var(--tx2)">'+esc(tdc)+'</b>'
+      + '　流动性数据截至 <b style="color:var(--tx2)">'+esc(ld.asof||"—")+'</b>'
+      + '　（随「数据录入（全管线）」写入的 latest.json 同步刷新）</span>';
+  }).catch(function(){});
+}
+loadMacroCtx();
+</script>
+<script src="/settings.js"></script>
+</body></html>

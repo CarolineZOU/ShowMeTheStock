@@ -1,0 +1,713 @@
+{
+ "source": "Kakushadze (2015), 101 Formulaic Alphas, arXiv:1601.00991",
+ "count": 101,
+ "alphas": [
+  {
+   "n": 1,
+   "formula": "(rank(Ts_ArgMax(SignedPower(((returns < 0) ? stddev(returns, 20) : close), 2.), 5)) - 0.5)",
+   "note": "收益为负时取 20 日波动率的平方，为正时取收盘价的平方；找该值过去 5 天的 argmax，截面排名后减 0.5 中心化。识别近期波动/价格异常高点的反向信号",
+   "logic": "波动或价格异常排名",
+   "group": "基础型"
+  },
+  {
+   "n": 2,
+   "formula": "(-1 * correlation(rank(delta(log(volume), 2)), rank(((close - open) / open)), 6))",
+   "note": "成交量对数变化率的截面排名与日内收益率的截面排名做 6 日相关系数，取负。量价背离则买入——放量下跌或缩量上涨",
+   "logic": "放量下跌或缩量上涨",
+   "group": "基础型"
+  },
+  {
+   "n": 3,
+   "formula": "(-1 * correlation(rank(open), rank(volume), 10))",
+   "note": "开盘价排名与成交量排名的 10 日相关系数取负。开盘成交量不匹配时反转",
+   "logic": "开盘量价不匹配时赌它反转",
+   "group": "基础型"
+  },
+  {
+   "n": 4,
+   "formula": "(-1 * Ts_Rank(rank(low), 9))",
+   "note": "最低价的截面排名做 9 日时序排名取负。最近在低位徘徊的股票反弹预期",
+   "logic": "就是说最近在低位徘徊的股票，赌它要反弹了",
+   "group": "基础型"
+  },
+  {
+   "n": 5,
+   "formula": "(rank((open - (sum(vwap, 10) / 10))) * (-1 * abs(rank((close - vwap)))))",
+   "note": "开盘价相对 10 日均 vwap 的偏离排名，乘以收盘价偏离 vwap 程度的负绝对值排名。开盘高开+收盘远离 vwap = 强反转信号",
+   "logic": "就是说开盘高开但收盘远离均价的，说明是虚涨，反着做空",
+   "group": "基础型"
+  },
+  {
+   "n": 6,
+   "formula": "(-1 * correlation(open, volume, 10))",
+   "note": "开盘价与成交量的 10 日相关系数取负。开盘放量上涨或缩量下跌的反转",
+   "logic": "就是说开盘放量上涨或缩量下跌时赌反转",
+   "group": "基础型"
+  },
+  {
+   "n": 7,
+   "formula": "((adv20 < volume) ? ((-1 * ts_rank(abs(delta(close, 7)), 60)) * sign(delta(close, 7))) : (-1 * 1))",
+   "note": "今日成交量超过 20 日均量时才触发：7 日收盘变化幅度的 60 日时序排名取负，乘以变化方向符号。异常放量条件下的趋势反转信号",
+   "logic": "就是说只有放量时才看趋势反转，否则按兵不动",
+   "group": "基础型"
+  },
+  {
+   "n": 8,
+   "formula": "(-1 * rank(((sum(open, 5) * sum(returns, 5)) - delay((sum(open, 5) * sum(returns, 5)), 10))))",
+   "note": "5 日开盘和与 5 日收益和的乘积，减去 10 天前该值，取排名负值。识别收益与开盘联动模式的突变",
+   "logic": "说白了就是看收益和开盘模式的联动关系有没有突变",
+   "group": "基础型"
+  },
+  {
+   "n": 9,
+   "formula": "((0 < ts_min(delta(close, 1), 5)) ? delta(close, 1) : ((ts_max(delta(close, 1), 5) < 0) ? delta(close, 1) : (-1 * delta(close, 1))))",
+   "note": "连续 5 日全部上涨或全部下跌时持有原方向，否则反向。趋势持续性 + 震荡反转的混合判定",
+   "logic": "就是说连续涨或连续跌就顺着做，震荡行情就反着做",
+   "group": "基础型"
+  },
+  {
+   "n": 10,
+   "formula": "rank(((0 < ts_min(delta(close, 1), 4)) ? delta(close, 1) : ((ts_max(delta(close, 1), 4) < 0) ? delta(close, 1) : (-1 * delta(close, 1)))))",
+   "note": "#9 的截面排名版本，参数从 5 改为 4。逻辑相同，输出排名化",
+   "logic": "跟#9逻辑一样，但输出变成排名化的连续信号",
+   "group": "基础型"
+  },
+  {
+   "n": 11,
+   "formula": "((rank(ts_max((vwap - close), 3)) + rank(ts_min((vwap - close), 3))) * rank(delta(volume, 3)))",
+   "note": "vwap 偏离收盘价的 3 日极值排名之和，乘成交量 3 日变化排名。vwap 偏离极端 + 量变确认 = 反转交易",
+   "logic": "就是说vwap偏离收盘价到极值了，配合放量确认就反转",
+   "group": "动量 + 反转混合"
+  },
+  {
+   "n": 12,
+   "formula": "(sign(delta(volume, 1)) * (-1 * delta(close, 1)))",
+   "note": "成交量方向（正/负）乘以收盘价变化的负值。放量上涨做空，放量下跌做多——最简单的量价背离反转",
+   "logic": "最简单的量价背离：放量上涨做空，放量下跌做多",
+   "group": "动量 + 反转混合"
+  },
+  {
+   "n": 13,
+   "formula": "(-1 * rank(covariance(rank(close), rank(volume), 5)))",
+   "note": "收盘价排名与成交量排名的 5 日协方差取负排名。价格-成交量协方差为负时做多（价升量缩=动量衰竭）",
+   "logic": "就是说价升量缩说明动能快耗尽了，反着做",
+   "group": "动量 + 反转混合"
+  },
+  {
+   "n": 14,
+   "formula": "((-1 * rank(delta(returns, 3))) * correlation(open, volume, 10))",
+   "note": "收益 3 日变化排名的负值，乘开盘-成交量的 10 日相关系数。收益加速 + 开盘量价关系组合信号",
+   "logic": "就是说收益加速度结合开盘量价关系一起判断",
+   "group": "动量 + 反转混合"
+  },
+  {
+   "n": 15,
+   "formula": "(-1 * sum(rank(correlation(rank(high), rank(volume), 3)), 3))",
+   "note": "高价排名与成交量排名的 3 日相关系数排名，3 日累加取负。高点和成交量的关联度动量",
+   "logic": "就是说高点和成交量的关联度到了极端就反转",
+   "group": "动量 + 反转混合"
+  },
+  {
+   "n": 16,
+   "formula": "(-1 * rank(covariance(rank(high), rank(volume), 5)))",
+   "note": "同 #13，但用最高价代替收盘价。高点-成交量协方差的反转信号",
+   "logic": "跟#13类似，但用最高价代替收盘价来判断",
+   "group": "动量 + 反转混合"
+  },
+  {
+   "n": 17,
+   "formula": "(((-1 * rank(ts_rank(close, 10))) * rank(delta(delta(close, 1), 1))) * rank(ts_rank((volume / adv20), 5)))",
+   "note": "三重组合：(a) 收盘价 10 日时序排名的负排名 (b) 收盘价二阶变化排名 (c) 相对成交量 5 日时序排名。三者相乘 = 趋势位置 × 加速度 × 成交量确认",
+   "logic": "三重确认：趋势位置乘加速度乘成交量，都到位才出手",
+   "group": "动量 + 反转混合"
+  },
+  {
+   "n": 18,
+   "formula": "(-1 * rank(((stddev(abs((close - open)), 5) + (close - open)) + correlation(close, open, 10))))",
+   "note": "日内波动率 + 日内收益 + 收盘-开盘 10 日相关系数，三者之和排名取负。高波动 + 正收益 + 正相关时做空",
+   "logic": "就是说高波动加上日内走强时，赌它要回落",
+   "group": "动量 + 反转混合"
+  },
+  {
+   "n": 19,
+   "formula": "((-1 * sign(((close - delay(close, 7)) + delta(close, 7)))) * (1 + rank((1 + sum(returns, 250)))))",
+   "note": "7 日价格变动方向乘以（1 + 年化收益排名）。动量方向 × 长期收益水平加权",
+   "logic": "就是说7日方向乘年化收益强弱来加权判断",
+   "group": "动量 + 反转混合"
+  },
+  {
+   "n": 20,
+   "formula": "(((-1 * rank((open - delay(high, 1)))) * rank((open - delay(close, 1)))) * rank((open - delay(low, 1))))",
+   "note": "开盘价相对于昨日高/收/低的三个偏离排名相乘取负。开盘跳过关键价位 = 反转信号",
+   "logic": "就是说开盘跳过昨高昨收昨低这些关键位时赌反转",
+   "group": "动量 + 反转混合"
+  },
+  {
+   "n": 21,
+   "formula": "((((sum(close, 8) / 8) + stddev(close, 8)) < (sum(close, 2) / 2)) ? (-1 * 1) : (((sum(close, 2) / 2) < ((sum(close, 8) / 8) - stddev(close, 8))) ? 1 : (((1 < (volume / adv20)) || ((volume / adv20) == 1)) ? 1 : (-1 * 1))))",
+   "note": "2 日均价高于 8 日均价加一倍标准差时看空，低于减一倍标准差时看多；落在区间内时，成交量不低于 20 日均量看多，否则看空",
+   "logic": "均线带位置 + 量能确认",
+   "group": "条件逻辑 + 窗口比较"
+  },
+  {
+   "n": 22,
+   "formula": "(-1 * (delta(correlation(high, volume, 5), 5) * rank(stddev(close, 20))))",
+   "note": "高点-成交量 5 日相关系数的 5 日变化，乘 20 日波动率排名取负。相关性突变乘波动率放大的反转信号",
+   "logic": "就是说量价相关性突变时，波动越大反转越猛",
+   "group": "条件逻辑 + 窗口比较"
+  },
+  {
+   "n": 23,
+   "formula": "(((sum(high, 20) / 20) < high) ? (-1 * delta(high, 2)) : 0)",
+   "note": "当日高点超过 20 日高点均值时，做空高点变化率。新高之后的回调预期",
+   "logic": "就是说创了20日新高之后，赌它要回调",
+   "group": "条件逻辑 + 窗口比较"
+  },
+  {
+   "n": 24,
+   "formula": "((((delta((sum(close, 100) / 100), 100) / delay(close, 100)) < 0.05) || ((delta((sum(close, 100) / 100), 100) / delay(close, 100)) == 0.05)) ? (-1 * (close - ts_min(close, 100))) : (-1 * delta(close, 3)))",
+   "note": "100 日均线在过去 100 天的涨幅不超过 5% 时，取收盘价与 100 日最低价之差的反向值；否则取 3 日价格变动的反向值",
+   "logic": "长期趋势弱时做低位反转，否则做短期反转",
+   "group": "条件逻辑 + 窗口比较"
+  },
+  {
+   "n": 25,
+   "formula": "rank(((((-1 * returns) * adv20) * vwap) * (high - close)))",
+   "note": "昨日收益 × 流动性(vwap×adv20) × 上影线长度，全部取负排名。高价放量下跌后的反转做多",
+   "logic": "就是说高价放量下跌留长上影的，第二天赌反弹",
+   "group": "条件逻辑 + 窗口比较"
+  },
+  {
+   "n": 26,
+   "formula": "(-1 * ts_max(correlation(ts_rank(volume, 5), ts_rank(high, 5), 5), 3))",
+   "note": "成交量与高点各自的 5 日时序排名的相关系数，取 3 日最大值后取负。量-价关联度达到近期高点时反转",
+   "logic": "就是说量和价的关联度到了近期高点时赌反转",
+   "group": "条件逻辑 + 窗口比较"
+  },
+  {
+   "n": 27,
+   "formula": "((0.5 < rank((sum(correlation(rank(volume), rank(vwap), 6), 2) / 2.0))) ? (-1 * 1) : 1)",
+   "note": "成交量排名与 vwap 排名的 6 日相关系数的 2 日均值，排名超 0.5 则做空（量价协同已达高位），否则做多",
+   "logic": "就是说量价协同走到高位时做空，低位时做多",
+   "group": "条件逻辑 + 窗口比较"
+  },
+  {
+   "n": 28,
+   "formula": "scale(((correlation(adv20, low, 5) + ((high + low) / 2)) - close))",
+   "note": "流动性(adv20)与低点的 5 日相关系数 + 当日中点价，减去收盘价。流动性-低点相关性 + 价格位置的综合反转",
+   "logic": "就是说流动性跟低点相关性强时，结合位置赌反转",
+   "group": "条件逻辑 + 窗口比较"
+  },
+  {
+   "n": 29,
+   "formula": "(min(product(rank(rank(scale(log(sum(ts_min(rank(rank((-1 * rank(delta((close - 1), 5))))), 2), 1))))), 1), 5) + ts_rank(delay((-1 * returns), 6), 5))",
+   "note": "高度嵌套：收盘价 5 日变化的多次排名 → 对数 → 缩放 → 2 日最小值 → 累加 → 连乘，取 5 日最低，加 6 天前收益的 5 日时序排名。多重平滑筛选后的极端弱信号",
+   "logic": "经过多层平滑筛选后，抓极端弱势股的反转机会",
+   "group": "条件逻辑 + 窗口比较"
+  },
+  {
+   "n": 30,
+   "formula": "(((1.0 - rank(((sign((close - delay(close, 1))) + sign((delay(close, 1) - delay(close, 2)))) + sign((delay(close, 2) - delay(close, 3)))))) * sum(volume, 5)) / sum(volume, 20))",
+   "note": "连续 3 日价格方向符号和的排名反向，乘以 5 日音量占比。价格方向一致性越弱（震荡）且近期放量 = 趋势启动信号",
+   "logic": "就是说价格方向混乱而且近期放量时赌趋势启动",
+   "group": "条件逻辑 + 窗口比较"
+  },
+  {
+   "n": 31,
+   "formula": "((rank(rank(rank(decay_linear((-1 * rank(rank(delta(close, 10)))), 10)))) + rank((-1 * delta(close, 3)))) + sign(scale(correlation(adv20, low, 12))))",
+   "note": "三重排名衰减 + 短期变化 + 流动性-低点相关性。深度平滑后的趋势反转信号",
+   "logic": "深度平滑后的趋势反转，三重排名加衰减过滤噪声",
+   "group": "多层排名 + 衰减"
+  },
+  {
+   "n": 32,
+   "formula": "(scale(((sum(close, 7) / 7) - close)) + (20 * scale(correlation(vwap, delay(close, 5), 230))))",
+   "note": "(a) 7 日均线与收盘价偏离 (b) vwap 与 5 天前收盘的 230 日相关。前者抓短期均值回归，后者抓长期 vwap-价格领先关系",
+   "logic": "短期均线偏离抓均值回归，长期vwap领先关系做辅助",
+   "group": "多层排名 + 衰减"
+  },
+  {
+   "n": 33,
+   "formula": "rank((-1 * ((1 - (open / close))^1)))",
+   "note": "开盘/收盘比的简单反转。收盘高于开盘越多则越做空——最纯粹的反转",
+   "logic": "最纯粹的反转：收盘高于开盘越多就越做空",
+   "group": "多层排名 + 衰减"
+  },
+  {
+   "n": 34,
+   "formula": "rank(((1 - rank((stddev(returns, 2) / stddev(returns, 5)))) + (1 - rank(delta(close, 1)))))",
+   "note": "短期波动比(2日/5日)的排名反向 + 价格变化的排名反向。波动率收缩且价格企稳时做多",
+   "logic": "就是说波动率收缩而且价格企稳时，赌要反弹了",
+   "group": "多层排名 + 衰减"
+  },
+  {
+   "n": 35,
+   "formula": "((Ts_Rank(volume, 32) * (1 - Ts_Rank(((close + high) - low), 16))) * (1 - Ts_Rank(returns, 32)))",
+   "note": "三重时序排名乘积：成交量(高水位) × 价格位置(低位) × 收益(低水位)。三条件同时满足 = 放量低位反转",
+   "logic": "就是说放量低位低收益三个条件同时满足时赌反转",
+   "group": "多层排名 + 衰减"
+  },
+  {
+   "n": 36,
+   "formula": "(((((2.21 * rank(correlation((close - open), delay(volume, 1), 15))) + (0.7 * rank((open - close)))) + (0.73 * rank(Ts_Rank(delay((-1 * returns), 6), 5)))) + rank(abs(correlation(vwap, adv20, 6)))) + (0.6 * rank((((sum(close, 200) / 200) - open) * (close - open)))))",
+   "note": "5 个子信号加权求和：(a) 日内收益与前日量的相关性 (b) 开盘反转 (c) 6 天前收益时序排名 (d) vwap-流动性关联度 (e) 年线偏离×日内方向。多因子线性组合",
+   "logic": "五个子信号线性组合，多因子打分来选股",
+   "group": "多层排名 + 衰减"
+  },
+  {
+   "n": 37,
+   "formula": "(rank(correlation(delay((open - close), 1), close, 200)) + rank((open - close)))",
+   "note": "前日开盘-收盘方向与当日收盘的 200 日相关 + 当日开盘-收盘排名。短期开盘方向 + 长期影响模式",
+   "logic": "就是说今天开盘方向结合和收盘的长期关系来交易",
+   "group": "多层排名 + 衰减"
+  },
+  {
+   "n": 38,
+   "formula": "((-1 * rank(Ts_Rank(close, 10))) * rank((close / open)))",
+   "note": "收盘价 10 日时序排名的负排名 × 收盘/开盘排名。处于近期高位时做空，叠加日内涨幅确认",
+   "logic": "就是说股价在近期高位而且日内走强时，赌要回调",
+   "group": "多层排名 + 衰减"
+  },
+  {
+   "n": 39,
+   "formula": "((-1 * rank((delta(close, 7) * (1 - rank(decay_linear((volume / adv20), 9)))))) * (1 + rank(sum(returns, 250))))",
+   "note": "7 日价格变化 × (1 - 相对成交量衰减排名)，取负排名，再乘年度总收益排名加权。放量下跌且长期收益高时做空",
+   "logic": "就是说放量下跌而且长期收益高的票，赌它涨不动了",
+   "group": "多层排名 + 衰减"
+  },
+  {
+   "n": 40,
+   "formula": "((-1 * rank(stddev(high, 10))) * correlation(high, volume, 10))",
+   "note": "高点波动率负排名 × 高点-成交量相关。高波动 + 量价相关 = 反转信号",
+   "logic": "就是说高波动加上量价正相关时，赌反转",
+   "group": "多层排名 + 衰减"
+  },
+  {
+   "n": 41,
+   "formula": "(((high * low)^0.5) - vwap)",
+   "note": "高低价几何平均减去 vwap。价格重心偏离 VWAP 的程度——典型均值回归",
+   "logic": "就是说价格重心偏离vwap太多时赌回归",
+   "group": "价量结构型"
+  },
+  {
+   "n": 42,
+   "formula": "(rank((vwap - close)) / rank((vwap + close)))",
+   "note": "Delay-0 均值回归：vwap 偏离收盘的排名除以 vwap+close 的排名（分母做规模归一）。收盘偏 vwap 越远，做反向仓位越强",
+   "logic": "收盘偏离vwap越远反向仓位越重，经典均值回归",
+   "group": "价量结构型"
+  },
+  {
+   "n": 43,
+   "formula": "(ts_rank((volume / adv20), 20) * ts_rank((-1 * delta(close, 7)), 8))",
+   "note": "相对成交量的 20 日时序排名 × 7 日价格变化负值的 8 日时序排名。放量 + 下跌 = 超卖反弹",
+   "logic": "就是说放量加下跌同时出现时，赌超卖反弹",
+   "group": "价量结构型"
+  },
+  {
+   "n": 44,
+   "formula": "(-1 * correlation(high, rank(volume), 5))",
+   "note": "高点与成交量排名的 5 日相关取负。高点随成交量放大而走高时做空（动量衰竭）",
+   "logic": "就是说放量创出新高时，赌动量快衰竭了",
+   "group": "价量结构型"
+  },
+  {
+   "n": 45,
+   "formula": "(-1 * ((rank((sum(delay(close, 5), 20) / 20)) * correlation(close, volume, 2)) * rank(correlation(sum(close, 5), sum(close, 20), 2))))",
+   "note": "三重排名乘积：20 日收盘均值排名 × 2 日量价相关 × 短期-长期收益相关排名，取负。综合量价关系负向选择",
+   "logic": "综合量价关系选出最该反着做的股票",
+   "group": "价量结构型"
+  },
+  {
+   "n": 46,
+   "formula": "((0.25 < (((delay(close, 20) - delay(close, 10)) / 10) - ((delay(close, 10) - close) / 10))) ? (-1 * 1) : (((((delay(close, 20) - delay(close, 10)) / 10) - ((delay(close, 10) - close) / 10)) < 0) ? 1 : ((-1 * 1) * (close - delay(close, 1)))))",
+   "note": "两段收益之差（20-10 天 vs 10-0 天变化率）超 0.25 做空、低于 0 做多、中间情况取当日变化负值。收益加速度方向的渐变判定",
+   "logic": "就是说收益从加速变减速或反过来时，跟着方向做",
+   "group": "价量结构型"
+  },
+  {
+   "n": 47,
+   "formula": "((((rank((1 / close)) * volume) / adv20) * ((high * rank((high - close))) / (sum(high, 5) / 5))) - rank((vwap - delay(vwap, 5))))",
+   "note": "(股价倒数排名×量比) × (高点×上影排名/5日高点均值) 减去 vwap 5 日变化排名。低价放量 + 长上影 = 做空信号",
+   "logic": "就是说低价放量还留长上影的，赌它要跌",
+   "group": "价量结构型"
+  },
+  {
+   "n": 48,
+   "formula": "(indneutralize(((correlation(delta(close, 1), delta(delay(close, 1), 1), 250) * delta(close, 1)) / close), IndClass.subindustry) / sum(((delta(close, 1) / delay(close, 1))^2), 250))",
+   "note": "Delay-0 行业中性化：前后一日收益相关 × 当日收益 / 收盘价，再除以 250 日收益方差。实质是行业内的收益自回归系数（Beta 的反向），标准化后作为信号",
+   "logic": "相当于看这只股票在同行里是不是涨过头了还是跌过头了",
+   "group": "价量结构型"
+  },
+  {
+   "n": 49,
+   "formula": "(((((delay(close, 20) - delay(close, 10)) / 10) - ((delay(close, 10) - close) / 10)) < (-1 * 0.1)) ? 1 : ((-1 * 1) * (close - delay(close, 1))))",
+   "note": "同 #46 但阈值为 -0.1：收益减速超过 -0.1 时做多，否则做空当日变化。趋势减速反转",
+   "logic": "就是说收益减速到一定程度时赌反转做多",
+   "group": "价量结构型"
+  },
+  {
+   "n": 50,
+   "formula": "(-1 * ts_max(rank(correlation(rank(volume), rank(vwap), 5)), 5))",
+   "note": "成交量排名与 vwap 排名的 5 日相关系数排名，取 5 日最大值后取负。量价相关性接近近期高点时反转做空",
+   "logic": "就是说量价相关性接近近期高点时赌反转做空",
+   "group": "价量结构型"
+  },
+  {
+   "n": 51,
+   "formula": "(((((delay(close, 20) - delay(close, 10)) / 10) - ((delay(close, 10) - close) / 10)) < (-1 * 0.05)) ? 1 : ((-1 * 1) * (close - delay(close, 1))))",
+   "note": "同 #49 但阈值改为 -0.05。更敏感的收益减速反转信号",
+   "logic": "比#49更敏感，收益稍微减速就赌反转",
+   "group": "波动率 + 行业中性"
+  },
+  {
+   "n": 52,
+   "formula": "((((-1 * ts_min(low, 5)) + delay(ts_min(low, 5), 5)) * rank(((sum(returns, 240) - sum(returns, 20)) / 220))) * ts_rank(volume, 5))",
+   "note": "5 日低点变化 × 长期-短期收益差排名 × 成交量 5 日时序排名。新低反弹潜力 × 长期趋势改善 × 成交量确认",
+   "logic": "就是说创了新低但长期趋势在改善，配合放量就赌反弹",
+   "group": "波动率 + 行业中性"
+  },
+  {
+   "n": 53,
+   "formula": "(-1 * delta((((close - low) - (high - close)) / (close - low)), 9))",
+   "note": "Delay-0：日内价格位置指标 (C-L-(H-C))/(C-L) 的 9 日变化取负。价格在日内区间的相对位置变化——从高位回落做空",
+   "logic": "就是说价格从日内高位往下掉的时候做空",
+   "group": "波动率 + 行业中性"
+  },
+  {
+   "n": 54,
+   "formula": "((-1 * ((low - close) * (open^5))) / ((low - high) * (close^5)))",
+   "note": "Delay-0：收盘偏低的极端比值。开盘价 5 次方放大了偏离的非线性效果",
+   "logic": "利用开盘价五次方放大偏离，收盘偏低时做多",
+   "group": "波动率 + 行业中性"
+  },
+  {
+   "n": 55,
+   "formula": "(-1 * correlation(rank(((close - ts_min(low, 12)) / (ts_max(high, 12) - ts_min(low, 12)))), rank(volume), 6))",
+   "note": "12 日价格区间位置排名与成交量排名的 6 日相关取负。价格触及区间高位时放量 = 反转做空",
+   "logic": "就是说价格到了区间高位还放量，赌要回调",
+   "group": "波动率 + 行业中性"
+  },
+  {
+   "n": 56,
+   "formula": "(0 - (1 * (rank((sum(returns, 10) / sum(sum(returns, 2), 3))) * rank((returns * cap)))))",
+   "note": "10 日/短期收益比的排名 × 收益×市值排名的负值。大市值股票近期相对弱势时做空",
+   "logic": "就是说大市值股票近期相对跑输时做空",
+   "group": "波动率 + 行业中性"
+  },
+  {
+   "n": 57,
+   "formula": "(0 - (1 * ((close - vwap) / decay_linear(rank(ts_argmax(close, 30)), 2))))",
+   "note": "收盘-vwap 偏离除以 30 日高点位置的 2 日衰减排名。价格远离 vwap 且处于近期高位时做空",
+   "logic": "就是说价格远离vwap又在近期高位，赌要跌",
+   "group": "波动率 + 行业中性"
+  },
+  {
+   "n": 58,
+   "formula": "(-1 * Ts_Rank(decay_linear(correlation(IndNeutralize(vwap, IndClass.sector), volume, 3.92795), 7.89291), 5.50322))",
+   "note": "行业中性化 vwap 与成交量的约 4 日相关 → 约 8 日衰减 → 约 6 日时序排名取负。量价相关的时序反转，参数经过优化",
+   "logic": "就是说行业中性后的量价相关性时序反转信号",
+   "group": "波动率 + 行业中性"
+  },
+  {
+   "n": 59,
+   "formula": "(-1 * Ts_Rank(decay_linear(correlation(IndNeutralize(((vwap * 0.728317) + (vwap * (1 - 0.728317))), IndClass.industry), volume, 4.25197), 16.2289), 8.19648))",
+   "note": "#58 的变体：使用行业中性化（非 sector）+ vwap 的恒等变形（乘以系数再相加抵消）。实质与 #58 相同，参数不同",
+   "logic": "跟#58一样，只是行业分组和优化参数不同",
+   "group": "波动率 + 行业中性"
+  },
+  {
+   "n": 60,
+   "formula": "(0 - (1 * ((2 * scale(rank(((((close - low) - (high - close)) / (high - low)) * volume)))) - scale(rank(ts_argmax(close, 10))))))",
+   "note": "2 × 日内价格位置×成交量的排名缩放 减去 10 日高点位置的排名缩放。价格在高位且日内偏强则做空",
+   "logic": "就是说价格在高位而且日内偏强时做空",
+   "group": "波动率 + 行业中性"
+  },
+  {
+   "n": 61,
+   "formula": "(rank((vwap - ts_min(vwap, 16.1219))) < rank(correlation(vwap, adv180, 17.9282)))",
+   "note": "vwap 偏离 16 日低位的排名 与 vwap-180 日流动性相关排名的比较。vwap 从低位反弹且与流动性关联弱时做多",
+   "logic": "就是说vwap从低位反弹但跟流动性关系弱时做多",
+   "group": "优化参数型 I"
+  },
+  {
+   "n": 62,
+   "formula": "((rank(correlation(vwap, sum(adv20, 22.4101), 9.91009)) < rank(((rank(open) + rank(open)) < (rank(((high + low) / 2)) + rank(high))))) * -1)",
+   "note": "vwap-流动性相关排名 低于 开盘排名与价格位置排名的条件比较结果。量价相关性强且开盘在相对低位时做空",
+   "logic": "就是说量价相关性强而且开盘在低位时做空",
+   "group": "优化参数型 I"
+  },
+  {
+   "n": 63,
+   "formula": "((rank(decay_linear(delta(IndNeutralize(close, IndClass.industry), 2.25164), 8.22237)) - rank(decay_linear(correlation(((vwap * 0.318108) + (open * (1 - 0.318108))), sum(adv180, 37.2467), 13.557), 12.2883))) * -1)",
+   "note": "行业中性化收盘价的 2 日变化衰减排名 减去 vwap-开盘混合价与流动性的相关衰减排名。价格变化与量价关系的背离",
+   "logic": "就是说价格变化和量价关系出现背离时出手",
+   "group": "优化参数型 I"
+  },
+  {
+   "n": 64,
+   "formula": "((rank(correlation(sum(((open * 0.178404) + (low * (1 - 0.178404))), 12.7054), sum(adv120, 12.7054), 16.6208)) < rank(delta(((((high + low) / 2) * 0.178404) + (vwap * (1 - 0.178404))), 3.69741))) * -1)",
+   "note": "开盘-低价混合的累计与流动性累计的相关排名 低于 中点-vwap混合的 4 日变化排名。量价结构变化速度的对比",
+   "logic": "就是说量价结构的变化速度出现差异时交易",
+   "group": "优化参数型 I"
+  },
+  {
+   "n": 65,
+   "formula": "((rank(correlation(((open * 0.00817205) + (vwap * (1 - 0.00817205))), sum(adv60, 8.6911), 6.40374)) < rank((open - ts_min(open, 13.635)))) * -1)",
+   "note": "开盘-vwap混合与 60 日累计流动性的相关排名 低于 开盘价偏离 14 日低位的排名。量价弱相关 + 开盘低位反弹",
+   "logic": "就是说量价弱相关同时开盘从低位反弹时做多",
+   "group": "优化参数型 I"
+  },
+  {
+   "n": 66,
+   "formula": "((rank(decay_linear(delta(vwap, 3.51013), 7.23052)) + Ts_Rank(decay_linear(((((low * 0.96633) + (low * (1 - 0.96633))) - vwap) / (open - ((high + low) / 2))), 11.4157), 6.72611)) * -1)",
+   "note": "vwap 变化衰减排名 + 低价-vwap 偏离除以开盘-中点差的比值衰减时序排名。价格结构变化 + 相对位置组合",
+   "logic": "就是说价格结构和相对位置组合起来一起判断",
+   "group": "优化参数型 I"
+  },
+  {
+   "n": 67,
+   "formula": "((rank((high - ts_min(high, 2.14593)))^rank(correlation(IndNeutralize(vwap, IndClass.sector), IndNeutralize(adv20, IndClass.subindustry), 6.02936))) * -1)",
+   "note": "高点偏离 2 日低位的排名为底，量价行业中性化后 6 日相关的排名为指数。指数级的量价背离放大",
+   "logic": "用指数形式放大量价背离的信号强度",
+   "group": "优化参数型 I"
+  },
+  {
+   "n": 68,
+   "formula": "((Ts_Rank(correlation(rank(high), rank(adv15), 8.91644), 13.9333) < rank(delta(((close * 0.518371) + (low * (1 - 0.518371))), 1.06157))) * -1)",
+   "note": "高点排名与 15 日流动性排名的 9 日相关时序排名 低于 收盘-低价混合的 1 日变化排名。相关性的时序位置 vs 价格变化的比较",
+   "logic": "就是说相关性的时序位置和价格变化做比较",
+   "group": "优化参数型 I"
+  },
+  {
+   "n": 69,
+   "formula": "((rank(ts_max(delta(IndNeutralize(vwap, IndClass.industry), 2.72412), 4.79344))^Ts_Rank(correlation(((close * 0.490655) + (vwap * (1 - 0.490655))), adv20, 4.92416), 9.0615)) * -1)",
+   "note": "行业中性化 vwap 的 3 日变化 5 日最大值排名为底，收盘-vwap混合与流动性相关 5 日时序排名为指数。指数放大",
+   "logic": "指数放大形式，抓vwap变化和量价关系的组合",
+   "group": "优化参数型 I"
+  },
+  {
+   "n": 70,
+   "formula": "((rank(delta(vwap, 1.29456))^Ts_Rank(correlation(IndNeutralize(close, IndClass.industry), adv50, 17.8256), 17.9171)) * -1)",
+   "note": "vwap 1 日变化排名为底，行业中性化收盘价与 50 日流动性 18 日相关的 18 日时序排名为指数。vwap 变化 × 长期量价相关",
+   "logic": "就是说vwap变化方向乘上长期量价关系来加权",
+   "group": "优化参数型 I"
+  },
+  {
+   "n": 71,
+   "formula": "max(Ts_Rank(decay_linear(correlation(Ts_Rank(close, 3.43976), Ts_Rank(adv180, 12.0647), 18.0175), 4.20501), 15.6948), Ts_Rank(decay_linear((rank(((low + open) - (vwap + vwap)))^2), 16.4662), 4.4388))",
+   "note": "取两个时序衰减排名中的较大值：(a) 收盘与 180 日流动性的时序排名相关 (b) 低价+开盘与 vwap 偏离排名的平方。二选一，取更强的信号",
+   "logic": "两个信号取更强的那个：收盘流动性关系或价格偏离",
+   "group": "优化参数型 II"
+  },
+  {
+   "n": 72,
+   "formula": "(rank(decay_linear(correlation(((high + low) / 2), adv40, 8.93345), 10.1519)) / rank(decay_linear(correlation(Ts_Rank(vwap, 3.72469), Ts_Rank(volume, 18.5188), 6.86671), 2.95011)))",
+   "note": "价格中点-流动性相关衰减排名 除以 vwap-成交量的时序排名相关衰减排名。两个量价相关性的比值",
+   "logic": "就是两个量价相关性的比值，谁强选谁",
+   "group": "优化参数型 II"
+  },
+  {
+   "n": 73,
+   "formula": "(max(rank(decay_linear(delta(vwap, 4.72775), 2.91864)), Ts_Rank(decay_linear(((delta(((open * 0.147155) + (low * (1 - 0.147155))), 2.03608) / ((open * 0.147155) + (low * (1 - 0.147155)))) * -1), 3.33829), 16.7411)) * -1)",
+   "note": "vwap 5 日变化衰减排名 与 开盘-低价混合价的收益率负值的衰减时序排名，取较大者后取负。价格变化的最大信号反向",
+   "logic": "就是说vwap变化和开盘低价收益中取最强的反向信号",
+   "group": "优化参数型 II"
+  },
+  {
+   "n": 74,
+   "formula": "((rank(correlation(close, sum(adv30, 37.4843), 15.1365)) < rank(correlation(rank(((high * 0.0261661) + (vwap * (1 - 0.0261661)))), rank(volume), 11.4791))) * -1)",
+   "note": "收盘-流动性相关排名 低于 高点-vwap混合排名与成交量排名的相关排名。长期量价 vs 短期量价的比较",
+   "logic": "就是说长期量价和短期量价的关系做比较",
+   "group": "优化参数型 II"
+  },
+  {
+   "n": 75,
+   "formula": "(rank(correlation(vwap, volume, 4.24304)) < rank(correlation(rank(low), rank(adv50), 12.4413)))",
+   "note": "vwap-成交量 4 日相关排名 与 低价排名-50 日流动性排名 12 日相关排名的比较。两种量价关系强度对比",
+   "logic": "两种量价关系的强度对比，选弱的做反向",
+   "group": "优化参数型 II"
+  },
+  {
+   "n": 76,
+   "formula": "(max(rank(decay_linear(delta(vwap, 1.24383), 11.8259)), Ts_Rank(decay_linear(Ts_Rank(correlation(IndNeutralize(low, IndClass.sector), adv81, 8.14941), 19.569), 17.1543), 19.383)) * -1)",
+   "note": "vwap 1 日变化衰减排名 与 行业中性化低价-81 日流动性的多级衰减时序排名，取较大值取负。vwap 变化或量价关系极端处做空",
+   "logic": "就是说vwap变化或量价关系到极端时做空",
+   "group": "优化参数型 II"
+  },
+  {
+   "n": 77,
+   "formula": "min(rank(decay_linear(((((high + low) / 2) + high) - (vwap + high)), 20.0451)), rank(decay_linear(correlation(((high + low) / 2), adv40, 3.1614), 5.64125)))",
+   "note": "价格中点偏离 vwap 的 20 日衰减排名 与 中点-40 日流动性相关 3 日衰减排名，取较小值。偏保守信号，两者同时确认",
+   "logic": "两个信号都要确认才出手，偏保守型策略",
+   "group": "优化参数型 II"
+  },
+  {
+   "n": 78,
+   "formula": "(rank(correlation(sum(((low * 0.352233) + (vwap * (1 - 0.352233))), 19.7428), sum(adv40, 19.7428), 6.83313))^rank(correlation(rank(vwap), rank(volume), 5.77492)))",
+   "note": "低价-vwap混合累计与流动性累计的 7 日相关排名为底，vwap-成交量排名相关的 6 日相关排名为指数。量价关系强度作为指数加权",
+   "logic": "就是说用量价关系强度做指数来加权信号",
+   "group": "优化参数型 II"
+  },
+  {
+   "n": 79,
+   "formula": "(rank(delta(IndNeutralize(((close * 0.60733) + (open * (1 - 0.60733))), IndClass.sector), 1.23438)) < rank(correlation(Ts_Rank(vwap, 3.60973), Ts_Rank(adv150, 9.18637), 14.6644)))",
+   "note": "行业中性化收盘-开盘混合的 1 日变化排名 与 vwap-150 日流动性的时序排名相关排名比较。短期价格变化 vs 长期量价关系",
+   "logic": "就是说短期价格变化和长期量价关系做对比",
+   "group": "优化参数型 II"
+  },
+  {
+   "n": 80,
+   "formula": "((rank(Sign(delta(IndNeutralize(((open * 0.868128) + (high * (1 - 0.868128))), IndClass.industry), 4.04545)))^Ts_Rank(correlation(high, adv10, 5.11456), 5.53756)) * -1)",
+   "note": "行业中性化开盘-高价混合的 4 日变化符号排名为底，高点-10 日流动性相关 5 日时序排名为指数。方向性信号指数加权",
+   "logic": "就是说方向性信号用量价关系做指数加权",
+   "group": "优化参数型 II"
+  },
+  {
+   "n": 81,
+   "formula": "((rank(Log(product(rank((rank(correlation(vwap, sum(adv10, 49.6054), 8.47743))^4)), 14.9655))) < rank(correlation(rank(vwap), rank(volume), 5.07914))) * -1)",
+   "note": "vwap-10 日流动性累计相关排名 4 次方后排名 → 乘积排名 → 取对数排名，与 vwap-成交量的排名相关排名比较。高度非线性的量价关系比较",
+   "logic": "高度非线性的量价关系比较，玩的是数学变形",
+   "group": "优化参数型 III"
+  },
+  {
+   "n": 82,
+   "formula": "(min(rank(decay_linear(delta(open, 1.46063), 14.8717)), Ts_Rank(decay_linear(correlation(IndNeutralize(volume, IndClass.sector), ((open * 0.634196) + (open * (1 - 0.634196))), 17.4842), 6.92131), 13.4283)) * -1)",
+   "note": "开盘价变化衰减排名 与 行业中性化成交量-开盘的 17 日相关衰减时序排名，取较小值取负。保守的价量综合反转信号",
+   "logic": "保守的价量综合反转，开盘变化和量价相关同时看",
+   "group": "优化参数型 III"
+  },
+  {
+   "n": 83,
+   "formula": "((rank(delay(((high - low) / (sum(close, 5) / 5)), 2)) * rank(rank(volume))) / (((high - low) / (sum(close, 5) / 5)) / (vwap - close)))",
+   "note": "2 天前的波动率/价格排名 × 成交量双重排名，再除以波动率/vwap偏离的比值。相对波动率 × 成交量 / vwap偏离度——动态缩放",
+   "logic": "就是说波动率和成交量的组合除以vwap偏离度来动态缩放",
+   "group": "优化参数型 III"
+  },
+  {
+   "n": 84,
+   "formula": "SignedPower(Ts_Rank((vwap - ts_max(vwap, 15.3217)), 20.7127), delta(close, 4.96796))",
+   "note": "vwap 偏离 15 日高点的 21 日时序排名，以 5 日收盘变化为指数幂。vwap 从高点回落的程度，由价格变化方向放大",
+   "logic": "就是说vwap从高位回落的程度由价格变化方向放大",
+   "group": "优化参数型 III"
+  },
+  {
+   "n": 85,
+   "formula": "(rank(correlation(((high * 0.876703) + (close * (1 - 0.876703))), adv30, 9.61331))^rank(correlation(Ts_Rank(((high + low) / 2), 3.70596), Ts_Rank(volume, 10.1595), 7.11408)))",
+   "note": "高点-收盘混合与 30 日流动性的 10 日相关排名为底，价格中点与成交量的时序排名 7 日相关排名为指数。量价相关性之间的指数组合",
+   "logic": "两个量价相关性的指数组合，互相加权",
+   "group": "优化参数型 III"
+  },
+  {
+   "n": 86,
+   "formula": "((Ts_Rank(correlation(close, sum(adv20, 14.7444), 6.00049), 20.4195) < rank(((open + close) - (vwap + open)))) * -1)",
+   "note": "收盘-20 日流动性累计的 6 日相关 20 日时序排名 低于 (开盘+收盘)-(vwap+开盘)的排名。长期量价相关 vs 日内价格位置的比较",
+   "logic": "就是说长期量价关系和日内价格位置做比较",
+   "group": "优化参数型 III"
+  },
+  {
+   "n": 87,
+   "formula": "(max(rank(decay_linear(delta(((close * 0.369701) + (vwap * (1 - 0.369701))), 1.91233), 2.65461)), Ts_Rank(decay_linear(abs(correlation(IndNeutralize(adv81, IndClass.industry), close, 13.4132)), 4.89768), 14.4535)) * -1)",
+   "note": "收盘-vwap混合的 2 日变化衰减排名 与 行业中性化 81 日流动性-收盘相关的绝对值衰减时序排名，取较大者取负。价格变化或量价绝对值极端",
+   "logic": "就是说价格变化或量价绝对值到极端时做空",
+   "group": "优化参数型 III"
+  },
+  {
+   "n": 88,
+   "formula": "min(rank(decay_linear(((rank(open) + rank(low)) - (rank(high) + rank(close))), 8.06882)), Ts_Rank(decay_linear(correlation(Ts_Rank(close, 8.44728), Ts_Rank(adv60, 20.6966), 8.01266), 6.65053), 2.61957))",
+   "note": "开盘+低价排名与高价+收盘排名之差的 8 日衰减排名 与 收盘与 60 日流动性时序排名的 8 日相关衰减时序排名，取较小者。价格形态 + 量价相关的保守信号",
+   "logic": "价格形态和量价关系都确认时才出手，偏保守",
+   "group": "优化参数型 III"
+  },
+  {
+   "n": 89,
+   "formula": "(Ts_Rank(decay_linear(correlation(((low * 0.967285) + (low * (1 - 0.967285))), adv10, 6.94279), 5.51607), 3.79744) - Ts_Rank(decay_linear(delta(IndNeutralize(vwap, IndClass.industry), 3.48158), 10.1466), 15.3012))",
+   "note": "低价-10 日流动性相关的 7 日相关衰减时序排名 减去 行业中性化 vwap 的 3 日变化衰减时序排名。量价关系 vs vwap 变化的差异",
+   "logic": "就是说量价关系和vwap变化的差异有多大",
+   "group": "优化参数型 III"
+  },
+  {
+   "n": 90,
+   "formula": "((rank((close - ts_max(close, 4.66719)))^Ts_Rank(correlation(IndNeutralize(adv40, IndClass.subindustry), low, 5.38375), 3.21856)) * -1)",
+   "note": "收盘偏离 5 日高点的排名为底，行业中性化 40 日流动性-低点的 5 日相关时序排名为指数。收盘从近期高点的回落 × 量价关系加权",
+   "logic": "就是说收盘从高点回落的幅度，用量价关系加权",
+   "group": "优化参数型 III"
+  },
+  {
+   "n": 91,
+   "formula": "((Ts_Rank(decay_linear(decay_linear(correlation(IndNeutralize(close, IndClass.industry), volume, 9.74928), 16.398), 3.83219), 4.8667) - rank(decay_linear(correlation(vwap, adv30, 4.01303), 2.6809))) * -1)",
+   "note": "行业中性化收盘-成交量的 10 日相关的双重衰减时序排名 减去 vwap-30 日流动性的 4 日相关衰减排名。两次量价关系的差异",
+   "logic": "两个不同的量价关系做差，找分歧最大的",
+   "group": "优化参数型 IV + 结尾"
+  },
+  {
+   "n": 92,
+   "formula": "min(Ts_Rank(decay_linear(((((high + low) / 2) + close) < (low + open)), 14.7221), 18.8683), Ts_Rank(decay_linear(correlation(rank(low), rank(adv30), 7.58555), 6.94024), 6.80584))",
+   "note": "(价格中点+收盘)与(低价+开盘)比较的布尔值衰减时序排名 与 低价排名-30 日流动性排名的 8 日相关衰减时序排名，取较小值。价格形态条件 + 量价关系",
+   "logic": "价格形态条件和量价关系都满足才出手",
+   "group": "优化参数型 IV + 结尾"
+  },
+  {
+   "n": 93,
+   "formula": "(Ts_Rank(decay_linear(correlation(IndNeutralize(vwap, IndClass.industry), adv81, 17.4193), 19.848), 7.54455) / rank(decay_linear(delta(((close * 0.524434) + (vwap * (1 - 0.524434))), 2.77377), 16.2664)))",
+   "note": "行业中性化 vwap-81 日流动性相关的 17 日相关衰减时序排名 除以 收盘-vwap混合的 3 日变化衰减排名。量价关系的强度除以价格变化速度",
+   "logic": "就是说量价关系强度除价格变化速度，找相对强弱",
+   "group": "优化参数型 IV + 结尾"
+  },
+  {
+   "n": 94,
+   "formula": "((rank((vwap - ts_min(vwap, 11.5783)))^Ts_Rank(correlation(Ts_Rank(vwap, 19.6462), Ts_Rank(adv60, 4.02992), 18.0926), 2.70756)) * -1)",
+   "note": "vwap 偏离 12 日低位的排名为底，vwap 与 60 日流动性的时序排名 18 日相关时序排名为指数。vwap 反弹幅度 × 量价关系确认",
+   "logic": "就是说vwap反弹幅度乘上量价关系确认才出手",
+   "group": "优化参数型 IV + 结尾"
+  },
+  {
+   "n": 95,
+   "formula": "(rank((open - ts_min(open, 12.4105))) < Ts_Rank((rank(correlation(sum(((high + low) / 2), 19.1351), sum(adv40, 19.1351), 12.8742))^5), 11.7584))",
+   "note": "开盘价偏离 12 日低位的排名 与 价格中点累计与流动性累计的 13 日相关排名 5 次方的时序排名比较。开盘低位与量价关系极端值的对比",
+   "logic": "就是说开盘低位和量价关系极端值做比较",
+   "group": "优化参数型 IV + 结尾"
+  },
+  {
+   "n": 96,
+   "formula": "(max(Ts_Rank(decay_linear(correlation(rank(vwap), rank(volume), 3.83878), 4.16783), 8.38151), Ts_Rank(decay_linear(Ts_ArgMax(correlation(Ts_Rank(close, 7.45404), Ts_Rank(adv60, 4.13242), 3.65459), 12.6556), 14.0365), 13.4143)) * -1)",
+   "note": "vwap-成交量排名相关的 4 日相关衰减时序排名 与 收盘-60 日流动性时序排名相关 argmax 的衰减时序排名，取较大者取负。量价关系趋势 + 极值位置的最大信号",
+   "logic": "两个量价关系信号中取最强的那个做空",
+   "group": "优化参数型 IV + 结尾"
+  },
+  {
+   "n": 97,
+   "formula": "((rank(decay_linear(delta(IndNeutralize(((low * 0.721001) + (vwap * (1 - 0.721001))), IndClass.industry), 3.3705), 20.4523)) - Ts_Rank(decay_linear(Ts_Rank(correlation(Ts_Rank(low, 7.87871), Ts_Rank(adv60, 17.255), 4.97547), 18.5925), 15.7152), 6.71659)) * -1)",
+   "note": "行业中性化低价-vwap混合的 3 日变化衰减排名 减去 低价与 60 日流动性时序排名的 5 日相关双衰减时序排名。价格变化速度 vs 长期量价关系",
+   "logic": "就是说价格变化速度和长期量价关系做差",
+   "group": "优化参数型 IV + 结尾"
+  },
+  {
+   "n": 98,
+   "formula": "(rank(decay_linear(correlation(vwap, sum(adv5, 26.4719), 4.58418), 7.18088)) - rank(decay_linear(Ts_Rank(Ts_ArgMin(correlation(rank(open), rank(adv15), 20.8187), 8.62571), 6.95668), 8.07206)))",
+   "note": "vwap-5 日流动性的 5 日相关衰减排名 减去 开盘排名-15 日流动性排名相关 argmin 的衰减时序排名。量价相关强度 vs 量价关系最弱点的位置",
+   "logic": "就是说量价关系强度和量价最弱点位置做对比",
+   "group": "优化参数型 IV + 结尾"
+  },
+  {
+   "n": 99,
+   "formula": "((rank(correlation(sum(((high + low) / 2), 19.8975), sum(adv60, 19.8975), 8.8136)) < rank(correlation(low, volume, 6.28259))) * -1)",
+   "note": "价格中点累计与 60 日累计流动性的 9 日相关排名 低于 低价-成交量的 6 日相关排名。长期量价相关 vs 短期低价量相关比较",
+   "logic": "就是说长期和短期的量价关系做比较",
+   "group": "优化参数型 IV + 结尾"
+  },
+  {
+   "n": 100,
+   "formula": "(0 - (1 * (((1.5 * scale(indneutralize(indneutralize(rank(((((close - low) - (high - close)) / (high - low)) * volume)), IndClass.subindustry), IndClass.subindustry))) - scale(indneutralize((correlation(close, rank(adv20), 5) - rank(ts_argmin(close, 30))), IndClass.subindustry))) * (volume / adv20))))",
+   "note": "最复杂的 Alpha：(a) 双重行业中性化的日内位置×成交量排名 (b) 行业中性化的 5 日量价相关减 30 日低点位置排名。两者之差再乘量比。价格位置 × 成交量的结构信号减去量价相关性，用流动性加权",
+   "logic": "综合价格位置成交量和量价相关性的复杂打分系统",
+   "group": "优化参数型 IV + 结尾"
+  },
+  {
+   "n": 101,
+   "formula": "((close - open) / ((high - low) + .001))",
+   "note": "**最简单的 Alpha**：日内收益除以日内振幅（+0.001 防零除）。Delay-1 动量：昨日日内趋势越强（收盘远离开盘且波动不大），今日延续做多",
+   "logic": "就是昨天涨得越猛的，今天继续干它",
+   "group": "优化参数型 IV + 结尾"
+  }
+ ]
+}

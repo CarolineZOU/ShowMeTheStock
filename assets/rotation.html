@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A股行业轮动与资金流向</title>
+<style>
+:root{
+  --bg:#0a0b0f; --bg2:#0e1014;
+  --panel:#15171c; --panel2:#1a1d23; --panel3:#202329;
+  --line:#262a32; --line2:#30353e;
+  --tx:#e8eef6; --tx2:#9aa8ba; --tx3:#67758a;
+  --up:#f5455c;      /* 涨=红 */
+  --upSoft:#8e2231;
+  --dn:#12b981;      /* 跌=绿 */
+  --dnSoft:#0d6b4d;
+  --gold:#0a84ff; --gold2:#5aa9ff;
+  --cyan:#38bdf8; --violet:#a78bfa;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 12% -8%, rgba(10,132,255,.08), transparent 62%),
+    radial-gradient(900px 460px at 92% 4%, rgba(56,189,248,.07), transparent 60%);
+  color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px; line-height:1.6; padding:22px 18px 40px; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1420px;margin:0 auto}
+
+/* ---------- header ---------- */
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+.hrow{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+h1{font-size:25px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:11px}
+h1 .dot{width:9px;height:9px;border-radius:50%;background:var(--up);box-shadow:0 0 12px var(--up)}
+h1 small{font-size:12px;font-weight:400;color:var(--tx3);font-family:var(--mono);letter-spacing:1px}
+.meta{text-align:left;font-size:12px;color:var(--tx2);line-height:1.85}
+.meta .k{color:var(--tx3)}
+.meta b{color:var(--gold2);font-weight:600}
+.badges{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.badge{font-size:11px;padding:3px 9px;border-radius:4px;border:1px solid var(--line2);color:var(--tx2);background:var(--panel2);letter-spacing:.3px}
+.badge.warn{border-color:#2b4a6e;color:#7cc7f4;background:rgba(10,132,255,.08)}
+
+/* ---------- section ---------- */
+section{margin-bottom:22px}
+.shead{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-left:11px;border-left:3px solid var(--gold)}
+.shead h2{font-size:16px;font-weight:650;letter-spacing:.4px}
+.shead .en{font-size:10.5px;color:var(--tx3);font-family:var(--mono);letter-spacing:1.1px;text-transform:uppercase}
+.shead .note{margin-left:auto;font-size:11.5px;color:var(--tx3)}
+
+.panel{background:linear-gradient(180deg,var(--panel) 0%,var(--bg2) 100%);border:1px solid var(--line);border-radius:10px;padding:16px}
+.pgrid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g8{grid-template-columns:repeat(8,1fr)}
+@media(max-width:1180px){.g8{grid-template-columns:repeat(4,1fr)}.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+@media(max-width:760px){
+  body{padding:10px 8px 30px;font-size:13px}
+  h1{font-size:18px} .meta{text-align:left}
+  .wrap{max-width:100%}
+  .g8,.g6,.g5,.g4,.g3{grid-template-columns:repeat(2,1fr)!important}
+  .cards,.picks,.views,.g2{grid-template-columns:1fr!important}
+  .panel{padding:10px;overflow-x:auto}
+}
+
+/* ---------- index card ---------- */
+.idx{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:11px 12px;position:relative;overflow:hidden}
+.idx::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tx3)}
+.idx.u::after{background:var(--up)} .idx.d::after{background:var(--dn)}
+.idx .nm{font-size:12px;color:var(--tx2);margin-bottom:5px;letter-spacing:.3px}
+.idx .pv{font-family:var(--mono);font-size:19px;font-weight:650;letter-spacing:.2px}
+.idx .ch{font-family:var(--mono);font-size:11.5px;margin-top:3px;color:var(--tx3)}
+.idx .sub{font-size:10.5px;color:var(--tx3);margin-top:5px;font-family:var(--mono)}
+.up{color:var(--up)} .dn{color:var(--dn)} .flat{color:var(--tx2)}
+.stat{background:var(--panel3);border:1px solid var(--line);border-radius:8px;padding:11px 12px}
+.stat .lb{font-size:11px;color:var(--tx3);letter-spacing:.3px}
+.stat .vl{font-family:var(--mono);font-size:18px;font-weight:650;margin-top:3px}
+.stat .sb{font-size:10.5px;color:var(--tx3);font-family:var(--mono);margin-top:2px}
+
+/* ---------- mainline ---------- */
+.mainline{border:1px solid #1c3a5e;background:linear-gradient(90deg,rgba(10,132,255,.10),rgba(10,132,255,.02));border-radius:9px;padding:14px 16px;margin-top:12px}
+.mainline .t{font-size:12px;color:var(--gold2);font-weight:650;letter-spacing:1px;margin-bottom:7px}
+.mainline p{font-size:13.5px;color:#dbe4ef;line-height:1.85}
+.mainline b{color:var(--gold2)}
+.mainline .hlr{color:var(--up);font-weight:600} .mainline .hlg{color:var(--dn);font-weight:600}
+
+/* ---------- heat grid ---------- */
+.heat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:1000px){.heat{grid-template-columns:repeat(2,1fr)}}
+.cell{border-radius:8px;padding:11px 12px;border:1px solid rgba(255,255,255,.07);position:relative;min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
+.cell .cn{font-size:13px;font-weight:600;letter-spacing:.3px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.cell .cp{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:.2px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.cell .cf{font-family:var(--mono);font-size:10.5px;color:rgba(255,255,255,.72);margin-top:2px}
+.cell .cm{font-family:var(--mono);font-size:10.5px;color:rgba(255,255,255,.82);text-align:right}
+.cell .rk{position:absolute;right:9px;top:8px;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.45)}
+.legend{display:flex;align-items:center;gap:9px;margin-top:11px;font-size:11px;color:var(--tx3)}
+.legend .bar{flex:1;max-width:260px;height:8px;border-radius:4px;background:linear-gradient(90deg,#0b7a55,#0f141d 50%,#c2354a)}
+.legend .lb{font-family:var(--mono)}
+
+/* ---------- bidirectional bars ---------- */
+.flow{display:flex;flex-direction:column;gap:5px}
+.frow{display:grid;grid-template-columns:78px 1fr 76px;align-items:center;gap:10px}
+.frow .fn{font-size:12.5px;color:var(--tx2);text-align:right;white-space:nowrap}
+.fbar{position:relative;height:19px;background:rgba(255,255,255,.025);border-radius:3px;overflow:hidden}
+.fbar .axis{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line2)}
+.fbar i{position:absolute;top:3px;bottom:3px;border-radius:2px;display:block}
+.fbar i.p{left:50%;background:linear-gradient(90deg,#8e2231,#f5455c)}
+.fbar i.n{right:50%;background:linear-gradient(270deg,#0d6b4d,#12b981)}
+.frow .fv{font-family:var(--mono);font-size:12px;font-weight:600;text-align:right}
+.flowhd{display:grid;grid-template-columns:78px 1fr 76px;gap:10px;font-size:10.5px;color:var(--tx3);margin-bottom:8px;font-family:var(--mono)}
+.flowhd .c{text-align:center} .flowhd .r{text-align:right}
+
+/* ---------- style rotation ---------- */
+.stylecards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:1000px){.stylecards{grid-template-columns:repeat(2,1fr)}}
+.sc{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px}
+.sc .sn{font-size:12.5px;font-weight:650;color:var(--tx);margin-bottom:2px}
+.sc .sm{font-size:10px;color:var(--tx3);font-family:var(--mono);margin-bottom:9px}
+.sc .row{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:11.5px;margin-top:4px}
+.sc .row span{color:var(--tx3);font-size:10.5px}
+.sc .big{font-family:var(--mono);font-size:22px;font-weight:700;margin-top:2px}
+.rsbox{border-top:1px dashed var(--line2);padding-top:13px;display:flex;flex-direction:column;gap:12px}
+.rspair .rt{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:6px}
+.rspair .rt b{color:var(--tx);font-weight:600}
+
+/* ---------- northbound ---------- */
+@media(max-width:900px){.nb{grid-template-columns:1fr}}
+
+/* ---------- views ---------- */
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:1000px){.views{grid-template-columns:1fr}}
+.view{border-radius:10px;border:1px solid var(--line);padding:15px;background:linear-gradient(180deg,var(--panel2),var(--bg2))}
+.view.ow{border-left:4px solid var(--up)}
+.view.n{border-left:4px solid var(--gold)}
+.view.uw{border-left:4px solid var(--dn)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:1px;padding:2.5px 8px;border-radius:3px;margin-bottom:8px}
+.tag.ow{background:rgba(245,69,92,.15);color:var(--up);border:1px solid rgba(245,69,92,.4)}
+.tag.n{background:rgba(10,132,255,.14);color:var(--gold2);border:1px solid rgba(10,132,255,.4)}
+.tag.uw{background:rgba(18,185,129,.14);color:var(--dn);border:1px solid rgba(18,185,129,.4)}
+.view h3{font-size:14.5px;font-weight:650;margin-bottom:7px;line-height:1.5}
+.view p{font-size:12.5px;color:#c8d3e0;line-height:1.85}
+.vmeta{display:flex;gap:14px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line2);font-family:var(--mono);font-size:10.5px;color:var(--tx3)}
+.vmeta b{color:var(--tx2);font-weight:600}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);margin-top:26px;padding-top:16px;font-size:11.5px;color:var(--tx3);line-height:1.9}
+footer .fh{color:var(--tx2);font-weight:600;margin-bottom:5px;font-size:12px}
+footer code{font-family:var(--mono);color:var(--tx2);background:var(--panel2);padding:1px 5px;border-radius:3px;border:1px solid var(--line)}
+.disc{margin-top:12px;padding:11px 13px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);color:var(--tx2)}
+
+/* ---------- 刷新工具条 ---------- */
+.toolbar{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;
+  padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.btn{font-family:inherit;font-size:13px;font-weight:600;color:#0b1016;cursor:pointer;
+  background:linear-gradient(180deg,var(--gold2),var(--gold));border:0;border-radius:6px;padding:7px 16px;letter-spacing:.3px}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{cursor:wait;opacity:.62}
+.status{font-family:var(--mono);font-size:11.5px;padding:4px 10px;border-radius:4px;border:1px solid var(--line2);
+  color:var(--tx2);background:var(--panel3);line-height:1.5}
+.status.live{color:#5fd3ab;background:rgba(18,185,129,.10);border-color:rgba(18,185,129,.38)}
+.status.busy{color:var(--gold2);background:rgba(10,132,255,.10);border-color:rgba(10,132,255,.38)}
+.status.err{color:#f08a97;background:rgba(245,69,92,.10);border-color:rgba(245,69,92,.38)}
+.hint{font-size:11px;color:var(--tx3);line-height:1.6}
+
+/* ---------- 实时模式：板块网格变密 ---------- */
+.heat.live{grid-template-columns:repeat(8,1fr)}
+@media(max-width:1400px){.heat.live{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:1000px){.heat.live{grid-template-columns:repeat(4,1fr)}}
+.heat.live .cell{min-height:76px;padding:8px 9px}
+.heat.live .cp{font-size:16px}
+.heat.live .cn{font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="hrow">
+    <h1><span class="dot"></span>A股行业轮动与资金流向<small>SECTOR ROTATION &amp; CAPITAL FLOW</small></h1>
+    <div class="meta">
+      <div><span class="k">交易日</span> <b id="hdDate">读取中…</b></div>
+      <div><span class="k">行情时间</span> <span id="hdAsOf">读取中…</span></div>
+      <div><span class="k">数据源</span> <span id="hdSrc">读取中…</span></div>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge">31 个一级行业</span>
+    <span class="badge">涨红跌绿（A股惯例）</span>
+    <span class="badge warn">资金流向为主力资金口径，非全市场净额</span>
+  </div>
+
+  <div class="toolbar">
+    <button id="btnLive" class="btn" type="button">⟳ 刷新</button>
+    <span id="liveStatus" class="status">正在读取行情…</span>
+    <span class="hint">本页全部数字来自同一次行情请求。取不到的数据显示「未获取」，不估算。</span>
+  </div>
+</header>
+
+<!-- 1 大盘概览 -->
+<section>
+  <div class="shead"><h2>大盘概览</h2><span class="en">Market Overview</span><span class="note" id="idxNote"></span></div>
+  <div class="pgrid g8" id="idxGrid"></div>
+  <div class="pgrid g4" style="margin-top:12px" id="statGrid"></div>
+  <div class="mainline">
+    <div class="t">◆ 当日小结</div>
+    <p id="mainline"></p>
+  </div>
+</section>
+
+<!-- 2 行业热力 -->
+<section>
+  <div class="shead"><h2>一级行业涨跌热力图</h2><span class="en">Sector Heatmap</span><span class="note">按当日涨跌幅降序，颜色越深幅度越大</span></div>
+  <div class="panel"><div class="heat" id="heat"></div>
+    <div class="legend"><span class="lb">≤ -3.7%</span><span class="bar"></span><span class="lb">≥ +3.7%</span></div>
+  </div>
+</section>
+
+<!-- 3 主力资金 -->
+<section>
+  <div class="shead"><h2>行业主力资金净流入</h2><span class="en">Main Capital Net Flow</span><span class="note">流入前 8 与流出前 8，单位亿元</span></div>
+  <div class="panel">
+    <div class="flowhd"><div></div><div class="c">← 净流出 &nbsp;|&nbsp; 净流入 →</div><div class="r">亿元</div></div>
+    <div class="flow" id="flow"></div>
+  </div>
+</section>
+
+<!-- 4 风格轮动 -->
+<section>
+  <div class="shead"><h2>风格相对强弱</h2><span class="en">Style Rotation</span><span class="note">篮子内行业等权平均</span></div>
+  <div class="panel">
+    <div class="stylecards" id="styleCards"></div>
+    <div class="rsbox" id="rsBox"></div>
+  </div>
+</section>
+
+<!-- 5 强弱分组 -->
+<section>
+  <div class="shead"><h2>行业强弱分组</h2><span class="en">Momentum Groups</span><span class="note">按近 60 日涨幅排序，前 8 为领先组，后 8 为落后组</span></div>
+  <div class="views" id="views"></div>
+</section>
+
+<footer>
+  <div class="fh">数据来源与口径</div>
+  <div><b>行情</b>：东方财富公开行情接口，行业为其 31 个一级行业板块；交易日和行情时间取接口返回的时间戳，按北京时间显示。</div>
+  <div><b>备用源</b>：东方财富不可用时改用新浪行情。新浪的行业分类不同，也没有主力资金和多日涨幅，对应模块显示「未获取」。</div>
+  <div><b>主力资金</b>：东方财富按成交单大小估算的当日主力净额，不是交易所披露的数据。</div>
+  <div><b>两市成交额、涨跌家数</b>：上证指数与深证成指两行的合计。</div>
+  <div class="disc">本页仅供研究参考，不构成投资建议。数据来自第三方公开接口，不保证准确和完整。</div>
+</footer>
+
+</div>
+
+<script>
+/* 页面不内置任何行情数字：全部来自 /api/rotation/live */
+var STYLES = [
+  {n:"资源周期", c:["煤炭","石油石化","有色金属"]},
+  {n:"金融地产", c:["银行","非银金融","房地产"]},
+  {n:"消费医药", c:["食品饮料","家用电器","医药生物"]},
+  {n:"科技成长", c:["电子","计算机","通信","传媒","电力设备"]}
+];
+var PAIRS = [["资源周期","科技成长"],["金融地产","科技成长"],["资源周期","消费医药"]];
+var NA = "未获取";
+var LAST = null;                       /* 最近一次成功的数据 */
+
+function $(id){ return document.getElementById(id); }
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function num(v){
+  if(v === null || v === undefined || v === "-" || v === "") return null;
+  var n = Number(v);
+  return isNaN(n) ? null : n;
+}
+function sgn(x,d){return (x>0?"+":"")+x.toFixed(d===undefined?2:d);}
+function cls(x){return x>0?"up":(x<0?"dn":"flat");}
+function pct(x){return x==null ? NA : sgn(x)+"%";}
+function money(x){return x==null ? NA : sgn(x)+" 亿";}
+function tint(x,txt){return '<span class="'+(x>0?"hlr":(x<0?"hlg":""))+'">'+txt+"</span>";}
+function empty(txt){return '<div style="padding:14px;color:var(--tx3);font-size:12px">'+txt+"</div>";}
+function avg(list,k){
+  var v = list.map(function(o){return o[k];}).filter(function(x){return x!=null;});
+  return v.length ? v.reduce(function(a,b){return a+b;},0)/v.length : null;
+}
+function sum(list,k){
+  var v = list.map(function(o){return o[k];}).filter(function(x){return x!=null;});
+  return v.length ? v.reduce(function(a,b){return a+b;},0) : null;
+}
+function desc(list,k){
+  return list.filter(function(o){return o[k]!=null;}).sort(function(a,b){return b[k]-a[k];});
+}
+
+/* 热力背景：强度 = |涨跌幅| / 3.7 */
+function heatBg(p){
+  var t = Math.min(1, Math.abs(p)/3.7);
+  if(document.documentElement.dataset.theme === "light"){
+    var aL = 0.38 + t*0.6;
+    return p>=0 ? "rgba(183,28,44,"+aL.toFixed(3)+")" : "rgba(13,110,74,"+aL.toFixed(3)+")";
+  }
+  var a = 0.14 + t*0.62;
+  if(p>=0){
+    return "rgba("+Math.round(142+t*113)+","+Math.round(34-t*22)+","+Math.round(49-t*15)+","+a.toFixed(3)+")";
+  }
+  return "rgba("+Math.round(13+t*5)+","+Math.round(107+t*78)+","+Math.round(77+t*52)+","+a.toFixed(3)+")";
+}
+
+/* 接口行 → 页面用的字段：p 当日%，f5/f20/f60 多日涨幅%，m 主力净额（亿元） */
+function parse(j){
+  var idx = ((j.idx && j.idx.diff) || []).map(function(d){
+    return {code:String(d.f12), n:String(d.f14), v:num(d.f2), p:num(d.f3), d:num(d.f4),
+            amt:num(d.f6), up:num(d.f104), dn:num(d.f105)};
+  });
+  var sec = ((j.bk && j.bk.diff) || []).map(function(d){
+    var m = num(d.f62);
+    return {n:String(d.f14), p:num(d.f3), f5:num(d.f109), f20:num(d.f110), f60:num(d.f24),
+            m: m==null ? null : m/1e8};
+  }).filter(function(o){return o.p!=null;});
+  return {idx:idx, sec:sec, asof:j.asof||"", date:j.trading_date||"", sina:j.source==="sina"};
+}
+/* 上证指数 + 深证成指两行合计；缺一行就算未获取 */
+function twoMarkets(D,k){
+  var r = D.idx.filter(function(o){return (o.code==="000001"||o.code==="399001") && o[k]!=null;});
+  return r.length===2 ? r[0][k]+r[1][k] : null;
+}
+
+function renderIdx(D){
+  $("idxGrid").innerHTML = D.idx.map(function(o){
+    return '<div class="idx '+cls(o.p)+'"><div class="nm">'+esc(o.n)+'</div>'
+      + '<div class="pv '+cls(o.p)+'">'+(o.v==null?NA:o.v.toFixed(2))+'</div>'
+      + '<div class="ch '+cls(o.p)+'">'+pct(o.p)+(o.d==null?"":"　"+sgn(o.d))+'</div>'
+      + '<div class="sub">'+(o.amt==null?"":"成交 "+(o.amt/1e8).toFixed(0)+" 亿")+'</div></div>';
+  }).join("") || empty("指数行情"+NA);
+  var amt = twoMarkets(D,"amt"), up = twoMarkets(D,"up"), dn = twoMarkets(D,"dn"), m = sum(D.sec,"m");
+  var secUp = D.sec.filter(function(o){return o.p>0;}).length;
+  $("statGrid").innerHTML = [
+    {lb:"两市成交额", vl:amt==null?NA:(amt/1e8).toFixed(0)+" 亿", sb:"沪深合计", c:"flat"},
+    {lb:"上涨 / 下跌家数", vl:up==null||dn==null?NA:up+" / "+dn, sb:"沪深合计", c:up==null||dn==null?"flat":cls(up-dn)},
+    {lb:"行业主力净额合计", vl:money(m), sb:D.sec.length+" 个行业相加", c:m==null?"flat":cls(m)},
+    {lb:"上涨行业", vl:D.sec.length?secUp+" / "+D.sec.length:NA, sb:"当日涨幅大于 0", c:"flat"}
+  ].map(function(o){
+    return '<div class="stat"><div class="lb">'+o.lb+'</div><div class="vl '+o.c+'">'+o.vl+'</div><div class="sb">'+o.sb+'</div></div>';
+  }).join("");
+}
+
+function renderMainline(D){
+  var s = [], byP = desc(D.sec,"p"), byM = desc(D.sec,"m");
+  if(D.idx.length){
+    s.push(D.idx.slice(0,3).map(function(o){return esc(o.n)+" "+tint(o.p,pct(o.p));}).join("，"));
+  }
+  if(byP.length){
+    var a = byP[0], b = byP[byP.length-1];
+    s.push("涨幅最大的行业是<b>"+esc(a.n)+"</b>（"+tint(a.p,pct(a.p))+"），最弱的是<b>"+esc(b.n)+"</b>（"+tint(b.p,pct(b.p))+"）");
+  }
+  if(byM.length){
+    var f = function(o){return esc(o.n)+" "+tint(o.m,money(o.m));};
+    var ins = byM.filter(function(o){return o.m>0;}).slice(0,3);
+    var outs = byM.filter(function(o){return o.m<0;}).slice(-3).reverse();
+    if(ins.length){ s.push("主力净流入居前："+ins.map(f).join("、")); }
+    if(outs.length){ s.push("净流出居前："+outs.map(f).join("、")); }
+  }
+  $("mainline").innerHTML = s.length ? s.join("。")+"。" : NA;
+}
+
+function renderHeat(D){
+  $("heat").className = "heat live";
+  $("heat").innerHTML = desc(D.sec,"p").map(function(o,i){
+    return '<div class="cell" style="background:'+heatBg(o.p)+'">'
+      + '<div><div class="rk">#'+(i+1)+'</div><div class="cn">'+esc(o.n)+'</div></div>'
+      + '<div><div class="cp">'+pct(o.p)+'</div>'
+      + (o.f5==null ? "" : '<div class="cf">5日 '+pct(o.f5)+'　20日 '+pct(o.f20)+'</div>')+'</div>'
+      + '<div class="cm">'+(o.m==null ? "" : "主力 "+money(o.m))+'</div></div>';
+  }).join("") || empty("行业行情"+NA);
+}
+
+function barRow(name,v,max,txt){
+  var w = (Math.abs(v)/(max||1))*48;               /* 半边最宽 48% */
+  return '<div class="frow"><div class="fn">'+esc(name)+'</div><div class="fbar"><span class="axis"></span>'
+    + '<i class="'+(v>=0?"p":"n")+'" style="width:'+w.toFixed(2)+'%"></i></div>'
+    + '<div class="fv '+cls(v)+'">'+txt+'</div></div>';
+}
+function maxAbs(a){ return a.reduce(function(m,x){return Math.max(m,Math.abs(x));},0); }
+
+function renderFlow(D){
+  var arr = desc(D.sec,"m");
+  if(arr.length > 16){ arr = arr.slice(0,8).concat(arr.slice(-8)); }
+  var max = maxAbs(arr.map(function(o){return o.m;}));
+  $("flow").innerHTML = arr.map(function(o){return barRow(o.n,o.m,max,sgn(o.m));}).join("") || empty("主力资金"+NA);
+}
+
+function basket(D,s){
+  var g = D.sec.filter(function(o){return s.c.indexOf(o.n)>=0;});
+  /* 成分不齐时不算平均，避免口径变化 */
+  return g.length===s.c.length ? {p:avg(g,"p"), f60:avg(g,"f60")} : {p:null, f60:null};
+}
+function renderStyle(D){
+  var B = {};
+  $("styleCards").innerHTML = STYLES.map(function(s){
+    var b = B[s.n] = basket(D,s);
+    return '<div class="sc"><div class="sn">'+s.n+'</div><div class="sm">'+s.c.join(" · ")+'</div>'
+      + '<div class="big '+cls(b.f60)+'">'+pct(b.f60)+'</div>'
+      + '<div class="row"><span>近 60 日</span><b class="'+cls(b.f60)+'">'+pct(b.f60)+'</b></div>'
+      + '<div class="row"><span>当日</span><b class="'+cls(b.p)+'">'+pct(b.p)+'</b></div></div>';
+  }).join("");
+  $("rsBox").innerHTML = PAIRS.map(function(x){
+    var a = B[x[0]].f60, b = B[x[1]].f60;
+    if(a==null || b==null){ return ""; }
+    var max = maxAbs([a,b]);
+    return '<div class="rspair"><div class="rt"><b>'+x[0]+' 与 '+x[1]+'</b><span>近 60 日相差 <b style="color:var(--gold2)">'
+      + Math.abs(a-b).toFixed(1)+'</b> 个百分点，'+(a>=b?x[0]:x[1])+'较强</span></div>'
+      + barRow(x[0],a,max,pct(a)) + barRow(x[1],b,max,pct(b)) + '</div>';
+  }).join("") || empty("近 60 日涨幅"+NA);
+}
+
+function renderViews(D){
+  var r = desc(D.sec,"f60"), k = 8;
+  if(r.length < 3*k){ $("views").innerHTML = empty("近 60 日涨幅"+NA+"，无法分组"); return; }
+  $("views").innerHTML = [
+    {t:"领先组", c:"ow", g:r.slice(0,k)}, {t:"中间组", c:"n", g:r.slice(k,-k)}, {t:"落后组", c:"uw", g:r.slice(-k)}
+  ].map(function(x){
+    var p = avg(x.g,"p"), f20 = avg(x.g,"f20"), f60 = avg(x.g,"f60"), m = sum(x.g,"m");
+    return '<div class="view '+x.c+'"><span class="tag '+x.c+'">'+x.t+'</span>'
+      + '<h3>'+x.g.slice(0,3).map(function(o){return esc(o.n);}).join(" · ")+' 等 '+x.g.length+' 个行业</h3>'
+      + '<p>'+x.g.map(function(o){return esc(o.n)+" "+tint(o.f60,pct(o.f60));}).join("、")+'</p>'
+      + '<div class="vmeta"><span>近 60 日均值 <b>'+pct(f60)+'</b></span><span>近 20 日 <b>'+pct(f20)
+      + '</b></span><span>当日 <b>'+pct(p)+'</b></span><span>主力合计 <b>'+money(m)+'</b></span></div></div>';
+  }).join("");
+}
+
+function render(D){
+  $("hdDate").textContent = D.date || NA;
+  $("hdAsOf").textContent = D.asof ? D.asof+"（北京时间）" : NA;
+  $("hdSrc").textContent = D.asof ? (D.sina ? "新浪行情（备用）" : "东方财富") : NA;
+  $("idxNote").textContent = D.date;
+  renderIdx(D); renderMainline(D); renderHeat(D); renderFlow(D); renderStyle(D); renderViews(D);
+}
+function setStatus(txt, kind){
+  $("liveStatus").className = "status" + (kind ? " "+kind : "");
+  $("liveStatus").textContent = txt;
+}
+
+function pull(force){
+  var btn = $("btnLive");
+  btn.disabled = true; btn.textContent = "⟳ 正在读取…";
+  setStatus("正在读取行情…", "busy");
+  fetch("/api/rotation/live" + (force ? "?force=1" : ""))
+    .then(function(r){ return r.json().then(function(j){ if(!r.ok){ throw new Error(j.error || "本机服务请求失败"); } return j; }); })
+    .then(function(j){
+      var D = parse(j);
+      if(!D.idx.length && !D.sec.length){ throw new Error("接口没有返回数据"); }
+      LAST = D; render(D);
+      setStatus("● "+D.asof+"　指数 "+D.idx.length+" 个，行业 "+D.sec.length+" 个"
+        + (D.sina ? "（备用源，无主力资金和多日涨幅）" : ""), "live");
+    })
+    .catch(function(e){
+      if(!LAST){ render({idx:[], sec:[], asof:"", date:"", sina:false}); }
+      setStatus("✕ 读取失败："+e.message+(LAST ? "。页面仍是 "+LAST.asof+" 的数据" : ""), "err");
+    })
+    .then(function(){ btn.disabled = false; btn.textContent = "⟳ 刷新"; });
+}
+
+$("btnLive").addEventListener("click", function(){ pull(true); });
+function repaint(){ if(LAST){ renderHeat(LAST); } }   /* 切换深浅色后重算底色 */
+window.addEventListener("message", function(e){ if(e.data && e.data.type === "wb_settings"){ repaint(); } });
+window.addEventListener("storage", function(e){ if(e.key === "wb_settings"){ repaint(); } });
+pull(false);
+</script>
+<script src="/settings.js"></script>
+</body></html>

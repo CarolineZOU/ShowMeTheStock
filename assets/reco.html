@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>策略回溯 · 龙头推荐</title>
+<style>
+:root{
+  --bg:#0a0b0f; --bg2:#0e1014; --panel:#15171c; --panel2:#1a1d23; --panel3:#202329;
+  --line:#262a32; --line2:#30353e; --tx:#e8eef6; --tx2:#9aa8ba; --tx3:#67758a;
+  --acc:#0a84ff; --acc2:#5aa9ff; --up:#f5455c; --dn:#12b981;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;padding:18px 16px 40px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1420px;margin:0 auto}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px}
+h1{font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}
+h1 .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc)}
+h1 small{font-size:10px;color:var(--tx3);font-family:var(--mono);letter-spacing:1px}
+.badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.badge{font-size:10.5px;padding:2px 8px;border-radius:4px;border:1px solid var(--line2);color:var(--tx2);background:var(--panel2)}
+.badge.warn{border-color:rgba(10,132,255,.4);color:var(--acc2);background:rgba(10,132,255,.06)}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;margin-bottom:16px;
+  border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.btn{font-family:inherit;font-size:12.5px;font-weight:600;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,var(--acc2),var(--acc));border:0;border-radius:6px;padding:7px 14px}
+.btn:disabled{cursor:wait;opacity:.55}
+.status{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:4px;
+  border:1px solid var(--line2);color:var(--tx2);background:var(--panel3);flex:1;min-width:200px}
+.status.live{color:#5fd3ab;background:rgba(18,185,129,.08);border-color:rgba(18,185,129,.35)}
+.status.busy{color:var(--acc2);background:rgba(10,132,255,.08);border-color:rgba(10,132,255,.35)}
+.status.err{color:#f08a97;background:rgba(245,69,92,.08);border-color:rgba(245,69,92,.35)}
+section{margin-bottom:18px}
+.shead{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-left:10px;border-left:3px solid var(--acc)}
+.shead h2{font-size:15px;font-weight:650}
+.shead .en{font-size:9.5px;color:var(--tx3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.8px}
+.shead .note{margin-left:auto;font-size:11px;color:var(--tx3)}
+.panel{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:var(--panel3);text-align:left;padding:6px 9px;font-weight:600;color:var(--tx2);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 9px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:none}
+.chip{display:inline-block;font-size:10px;padding:2px 7px;border-radius:9px;border:1px solid var(--line2);color:var(--tx2);background:var(--panel3);font-family:var(--mono)}
+.chip.ok{border-color:rgba(18,185,129,.35);color:#5fd3ab}
+.chip.bad{border-color:rgba(245,69,92,.35);color:#f08a97;cursor:pointer}
+.up{color:var(--up)} .dn{color:var(--dn)} .flat{color:var(--tx2)}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+@media(max-width:900px){.picks{grid-template-columns:1fr}}
+.pick{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:11px 13px;position:relative}
+.pick::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
+.pick .rk{position:absolute;right:10px;top:8px;font-family:var(--mono);font-size:10px;color:var(--tx3)}
+.pick .nm{font-size:14px;font-weight:650}
+.pick .cd{font-family:var(--mono);font-size:10.5px;color:var(--tx3)}
+.pick .px{font-family:var(--mono);font-size:18px;font-weight:700;margin-top:3px}
+.pick .hits{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.hits .tag{display:inline-block;font-size:9.5px;padding:1px 6px;border-radius:3px;
+  background:rgba(10,132,255,.1);color:var(--acc2);border:1px solid rgba(10,132,255,.25);font-family:var(--mono)}
+.cmp3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+@media(max-width:900px){.cmp3{grid-template-columns:1fr}}
+.ccard{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:13px 15px;text-align:center}
+.ccard .t{font-size:11px;color:var(--tx3);font-weight:600;letter-spacing:.5px;margin-bottom:4px}
+.ccard .v{font-family:var(--mono);font-size:24px;font-weight:700}
+.ccard .s{font-size:10.5px;color:var(--tx3);font-family:var(--mono);margin-top:2px}
+.ccard.etf{border-top:3px solid var(--tx3)} .ccard.ld{border-top:3px solid var(--acc)}
+.strat-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.strat-row .lbl{font-size:11px;color:var(--tx3);font-weight:600}
+.sbtn{font-family:inherit;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:6px;
+  border:1px solid var(--line2);background:var(--panel3);color:var(--tx2);cursor:pointer;transition:all .15s}
+.sbtn:hover{border-color:var(--acc);color:var(--acc2)}
+.sbtn.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(10,132,255,.25)}
+footer{border-top:1px solid var(--line);margin-top:20px;padding-top:12px;font-size:11px;color:var(--tx3);line-height:1.8}
+.dateinput{background:var(--panel3);border:1px solid var(--line2);border-radius:4px;color:var(--tx);
+  padding:4px 8px;font-family:var(--mono);font-size:12px}
+.rngcard{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--line2);border-radius:8px;
+  padding:9px 12px;margin-bottom:8px}
+.rngcard.sel{border-left-color:var(--acc);background:rgba(10,132,255,.05)}
+.rngh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rngh b{font-size:12.5px}
+.rngd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}
+.rngd .hint{font-size:10.5px;color:var(--tx3);font-family:var(--mono)}
+.chip.warn2{border-color:rgba(245,166,35,.45);color:#f0b054;background:rgba(245,166,35,.08)}
+.chip.armed{background:var(--up);border-color:var(--up);color:#fff}
+@media(max-width:760px){
+  body{padding:10px 8px 30px;font-size:13px}
+  /* 布局对齐：补 .wrap 收缩，窄窗口下本页原本仍按 max-width:1420px
+     居中，body 又无 8px 侧边距 —— 表现与其他页不一致（内容偏右）。 */
+  .wrap{max-width:100%}
+  h1{font-size:18px} .meta{text-align:left}
+  .g8,.g6,.g5,.g4,.g3{grid-template-columns:repeat(2,1fr)!important}
+  .picks,.cmp3,.cards,.views,.g2{grid-template-columns:1fr!important}
+  .panel{padding:10px;overflow-x:auto} table{font-size:11px}
+  .toolbar{padding:8px;gap:6px}
+}
+/* ---------- 表头 tooltip + 行操作按钮 ---------- */
+.th-tip{position:relative;cursor:help;border-bottom:1px dotted var(--tx3)!important}
+.th-tip .q{display:inline-block;width:12px;height:12px;line-height:12px;text-align:center;border-radius:50%;
+  background:var(--line2);color:var(--tx2);font-size:9px;margin-left:4px;vertical-align:1px}
+.th-tip:hover{color:var(--acc2)!important}
+.th-tip:hover .q{background:var(--acc);color:#fff}
+/* 涨红跌绿：与全 app 一致（--up 红 / --dn 绿） */
+.up{color:var(--up)} .dn{color:var(--dn)} .flat{color:var(--tx2)}
+th.up{color:var(--up)} th.dn{color:var(--dn)}
+/* 行内操作按钮 */
+.rowops{display:flex;gap:5px;justify-content:flex-end}
+.rowops button{font-family:inherit;font-size:10.5px;padding:2px 8px;border-radius:5px;cursor:pointer;
+  border:1px solid var(--line2);background:var(--panel2);color:var(--tx2);white-space:nowrap}
+.rowops button:hover{border-color:var(--acc);color:var(--acc2)}
+.rowops button.armed{border-color:var(--up);color:var(--up);background:rgba(245,69,92,.12)}
+.rowops button.del:hover{border-color:var(--up);color:var(--up)}
+.rowops button.ok:hover{border-color:var(--dn);color:var(--dn)}
+/* 已删除/已移除的行：淡化 + 删除线 */
+tr.removed td{opacity:.42;text-decoration:line-through}
+.badge-dim{font-size:9.5px;color:var(--tx3);border:1px solid var(--line2);border-radius:4px;padding:0 4px;margin-left:5px}
+/* 回溯区间：策略组合指纹 + 组合名徽标 */
+.chip.combo-fp{font-family:var(--mono);font-weight:700;color:#0a0b0f;background:var(--acc2);
+  border-color:var(--acc2);letter-spacing:.5px}
+.chip.combo-name{color:var(--acc2);border-color:rgba(90,169,255,.45);background:rgba(10,132,255,.10);
+  max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rngcard[data-fp]{border-left:3px solid var(--acc2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><span class="dot"></span>策略回溯 · 龙头推荐<small>&nbsp;RECO POOL</small></h1>
+  <div class="badges">
+    <span class="badge">龙头推荐：技术形态策略 + Alpha 因子 · 可勾选组合</span>
+    <span class="badge">跟踪期限：<b style="color:var(--acc2)">92 天</b>（手动确认加入）</span>
+    <span class="badge warn">规则化筛选 · 非投资建议</span>
+  </div>
+</header>
+<div class="toolbar">
+  <button id="btnReco" class="btn" type="button" title="全量重算：ETF + 龙头 + 回溯">⟳ 刷新推荐池</button>
+  <span id="rcStatus" class="status">加载中…</span>
+</div>
+<section>
+  <div class="shead"><h2>策略收益对比</h2><span class="en">Strategy Comparison</span>
+    <span class="note">同区间月度换仓</span></div>
+  <div class="panel">
+    <div class="cmp3" id="stratCompare"></div>
+    <table><thead><tr>
+      <th>月份</th>
+      <th class="th-tip" data-tip="STRAT_TIP_ETF">ETF 动量<span class="q">?</span></th>
+      <th class="up">ETF 收益</th>
+      <th class="th-tip" data-tip="STRAT_TIP_LEADER">龙头策略组合<span class="q">?</span></th>
+      <th>龙头 picks</th><th class="up">龙头收益</th><th>沪深300</th>
+    </tr></thead><tbody id="cmpRows"></tbody></table>
+  </div>
+
+  <!-- ETF 动量推荐（按动量原则取 top3 板块，可两段式删除/撤销） -->
+  <div class="panel" style="margin-top:12px">
+    <div class="shead" style="border:none;padding-bottom:8px;margin-bottom:6px">
+      <h2 style="font-size:14px">ETF 动量推荐</h2><span class="en" style="font-size:10px">Momentum Top3</span>
+      <span class="note">按动量原则取强势板块前三 · 悬停表头看选股逻辑 · 点「删除」两段式确认，可撤销</span>
+    </div>
+    <table><thead><tr>
+      <th style="width:34px">#</th>
+      <th class="th-tip" data-tip="STRAT_TIP_ETF">板块<span class="q">?</span></th>
+      <th>动量得分</th><th>动量 z</th><th>主力资金</th>
+      <th class="up">当日涨跌</th><th>领涨股</th><th style="width:92px">操作</th>
+    </tr></thead><tbody id="etfRows"></tbody></table>
+    <div id="etfEmpty" style="display:none;padding:16px;text-align:center;color:var(--tx3);font-size:11.5px">
+      暂无板块动量数据 —— 先在「行业轮动」页点「⟳ 刷新实时数据」。
+    </div>
+  </div>
+</section>
+
+<!-- 表头 hover 提示：策略选股逻辑定义 -->
+<div id="tipBox" style="position:fixed;z-index:200;display:none;pointer-events:none;max-width:340px;
+  background:rgba(20,23,29,.98);border:1px solid var(--line2);border-radius:8px;padding:10px 12px;
+  font-size:11.5px;line-height:1.75;color:var(--tx2);box-shadow:0 8px 26px rgba(0,0,0,.6)"></div>
+
+<section>
+  <div class="shead"><h2>行业龙头推荐</h2><span class="en">Leader Picks</span>
+    <span class="note" id="ldNote"></span></div>
+  <div class="panel">
+    <div class="strat-row" id="stratBtns"></div>
+    <div class="picks" id="ldCards"></div>
+    <table style="margin-top:10px"><thead><tr>
+      <th>行业</th><th>标的</th><th>收盘</th><th>20日高(前移)</th><th>突破/ATR</th><th>量比20</th><th>策略命中</th><th>板块轮动</th><th>状态</th><th>操作</th>
+    </tr></thead><tbody id="ldRows"></tbody></table>
+  </div>
+</section>
+<section>
+  <div class="shead"><h2>龙头推荐跟踪</h2><span class="en">Tracking · 92 天</span>
+    <span class="note" id="trkNote"></span></div>
+  <div class="panel"><table><thead><tr>
+    <th>推荐日</th><th>行业</th><th>标的</th><th>推荐价</th><th>现价</th><th>浮动收益</th><th>操作</th>
+  </tr></thead><tbody id="trkRows"></tbody></table></div>
+</section>
+<section>
+  <div class="shead"><h2>龙头策略回溯</h2><span class="en">Replay</span>
+    <span class="note">每个区间可单独设置策略组合与起止日期 · 右侧分段数据随区间同步重算 · 分段可整行删除（两段式确认，重算后仍生效）</span></div>
+  <div class="panel">
+    <div class="strat-row">
+      <span class="lbl">回溯区间</span>
+      <button class="sbtn" type="button" onclick="addRange()">＋ 新增区间</button>
+      <button class="sbtn" type="button" onclick="syncRangesToCombo()">⛓ 同步 Alpha 池组合</button>
+      <button class="sbtn" type="button" onclick="recalcRanges()">⟳ 全部重算</button>
+      <span id="rgNote" style="font-size:10.5px;color:var(--tx3);margin-left:auto"></span>
+    </div>
+    <div id="rangeList"></div>
+    <div style="font-size:11px;color:var(--tx3);margin:10px 0 4px">
+      分段明细 <span id="rgFilterNote" style="color:var(--acc2)"></span>
+      <button class="sbtn" style="padding:2px 9px;font-size:10.5px" type="button" onclick="filterRange(null)">显示全部区间</button>
+      <span id="legDelNote" style="margin-left:8px"></span>
+    </div>
+    <table><thead><tr>
+      <th>区间</th><th>策略组合</th><th>分段</th><th>入选龙头</th><th>策略收益</th><th>沪深300</th><th>超额</th><th>累计(策略)</th><th>累计(基准)</th><th style="width:76px">操作</th>
+    </tr></thead><tbody id="btRows"></tbody></table>
+  </div>
+</section>
+<footer>
+  ① 推荐由固定规则产生，跟踪三个月为限到期归档。<br>
+  ② 回溯无前视。样本仅三个月，不构成收益承诺。<br>
+  ③ ETF 动量仅作对比参考。
+</footer>
+</div>
+<script>
+var R=null, $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s)}
+function sgn(x,d){return (x>0?"+":"")+Number(x).toFixed(d==undefined?2:d)}
+function f2(x){return x==null?"—":Number(x).toFixed(2)}
+
+var STRATS = ["量价原则","W双底","头肩底","箱体突破","圆弧底","均线多头+回踩","SEPA趋势模板"];
+var SEL_STRATS = JSON.parse(localStorage.getItem("wb_strategies")||'["量价原则"]');
+var TRACKED = {};
+var RANGES = [], SEL_RANGE = null, ARMED = {};
+
+/* 取消 X 按钮依赖原生 confirm（桌面窗口里 confirm 常被拦截，点了没反应），
+   改为「首点变红 → 8 秒内再点确认」的两步式内联确认，不依赖浏览器弹窗。 */
+function twoStep(btn, key, fn, note){
+  if(ARMED[key]){ delete ARMED[key]; fn(); return; }
+  ARMED[key] = 1;
+  var old = btn.innerHTML;
+  btn.innerHTML = "确认？";
+  btn.classList.add("armed");
+  var n = document.getElementById("rgNote") || document.getElementById("rcStatus");
+  if(n) n.textContent = (note||"") + "再点一次以确认（8 秒内有效）";
+  setTimeout(function(){
+    if(ARMED[key]){ delete ARMED[key]; btn.innerHTML = old; btn.classList.remove("armed"); }
+  }, 8000);
+}
+
+/* ===== 回溯区间（每个策略组合可单独设置 起始 / 终止日期，终止留空 = 至今） ===== */
+function currentCombo(){
+  var c = ((R||{}).leaders||{}).combo || {};
+  return {strategies: c.strategies||["量价原则"], alphas: c.alphas||[]};
+}
+function sameCombo(a, b){
+  var s1=(a.strategies||[]).slice().sort().join(","), s2=(b.strategies||[]).slice().sort().join(",");
+  var a1=(a.alphas||[]).map(Number).sort(function(x,y){return x-y}).join(",");
+  var a2=(b.alphas||[]).map(Number).sort(function(x,y){return x-y}).join(",");
+  return s1===s2 && a1===a2;
+}
+/* 需求「每次 Alpha 池输出都同步这里」。
+   Alpha 池每次输出会改变 leaders.combo（策略集 / Alpha 集），
+   此前只有手动点「⛓ 同步 Alpha 池组合」才生效；这里做**自动同步**：
+   检测到组合指纹与上次落地结果不同，就提示哪些区间待同步。
+   已存在的区间若与当前组合不一致，只打「待重算」标记，**不擅自改写用户设定的
+   起止日期**（避免冲掉用户正在编辑的分段）。 */
+var LAST_AUTO_FP = null;
+function autoSyncRanges(){
+  var c = currentCombo();
+  var fp = comboFingerprint({strategies:c.strategies, alphas:c.alphas});
+  if(LAST_AUTO_FP === fp) return;          // 组合没变，不动
+  var first = LAST_AUTO_FP === null;      // 首次进入不算「变化」
+  LAST_AUTO_FP = fp;
+  if(first){ noteRg("已接入 Alpha 池当前组合 "+fp); return; }
+  if(!RANGES.length){ addRange(); noteRg("已按 Alpha 池新组合 "+fp+" 新建区间"); return; }
+  var stale = RANGES.filter(function(rg){ return !sameCombo(rg, c); });
+  if(stale.length){
+    noteRg("⚠ Alpha 池组合已变为 "+fp+"，"+stale.length+" 个区间待同步 —— 点「⛓ 同步 Alpha 池组合」应用");
+    var n = $("rcStatus"); if(n){ n.className="status err";
+      n.textContent="● Alpha 池组合变更（"+fp+"），"+stale.length+" 个回溯区间待同步"; }
+  }
+}
+function syncRangesFromState(){
+  var bt = ((R||{}).leaders||{}).backtest || {};
+  var src = (bt.ranges && bt.ranges.length) ? bt.ranges : (((R||{}).settings||{}).replay_ranges||[]);
+  RANGES = src.map(function(r,i){
+    return {id: r.id||("r"+(i+1)), label: r.label||("区间"+(i+1)),
+            strategies: (r.strategies||["量价原则"]).slice(), alphas: (r.alphas||[]).map(Number),
+            start: r.start||null, end: r.end||null, win: r.win||[null,null],
+            legs: r.legs||[], cum_strat: (r.cum_strat!=null?r.cum_strat:null),
+            cum_bench: (r.cum_bench!=null?r.cum_bench:null), combo_desc: r.combo_desc||""};
+  });
+  if(SEL_RANGE && !RANGES.some(function(r){return r.id===SEL_RANGE})) SEL_RANGE = null;
+}
+function drawRanges(){
+  var box = $("rangeList"); if(!box) return;
+  var c = currentCombo();
+  box.innerHTML = RANGES.map(function(rg,i){
+    var stale = !sameCombo(rg, c);
+    var desc = (rg.strategies||[]).join(" + ")||"—";
+    if(rg.alphas && rg.alphas.length) desc += " + Alpha " + rg.alphas.map(function(a){return "#"+a}).join(" ");
+    // 组合名独立成醒目徽标 + 组合指纹（不同组合一眼可辨）
+    var fp = comboFingerprint(rg);
+    return '<div class="rngcard'+(SEL_RANGE===rg.id?' sel':'')+'" data-fp="'+esc(fp)+'">'
+      +'<div class="rngh"><b>'+esc(rg.label)+'</b>'
+      +'<span class="chip combo-fp" title="策略组合指纹（策略集+Alpha 集的唯一标识）">'+esc(fp)+'</span>'
+      +'<span class="chip combo-name">'+esc(desc)+'</span>'
+      +(stale?'<span class="chip warn2">⚠ Alpha 池组合已变化，点「⟳ 重算」按新组合重跑</span>':'')
+      +'<span style="margin-left:auto;display:flex;gap:6px">'
+      +'<button class="sbtn" type="button" onclick="filterRange(\''+rg.id+'\')">'+(SEL_RANGE===rg.id?'取消筛选':'查看分段')+'</button>'
+      +'<button class="sbtn" type="button" onclick="recalcRange(\''+rg.id+'\')">⟳ 重算</button>'
+      +'<button class="chip bad" type="button" onclick="delRange(\''+rg.id+'\',this)">✕ 删除</button>'
+      +'</span></div>'
+      +'<div class="rngd">'
+      +'<span class="lbl">起始</span><input type="date" class="dateinput" value="'+esc(rg.start||"")+'" onchange="setRangeDate(\''+rg.id+'\',\'start\',this.value)">'
+      +'<span class="lbl">终止</span><input type="date" class="dateinput" value="'+esc(rg.end||"")+'" onchange="setRangeDate(\''+rg.id+'\',\'end\',this.value)">'
+      +'<span class="hint">终止留空 = 至今</span>'
+      +'<span class="hint">实际覆盖：'+esc((rg.win&&rg.win[0])||"—")+' → '+esc((rg.win&&rg.win[1])||"—")+'</span>'
+      +'<span class="hint">'+(rg.legs||[]).length+' 段 · 累计 '+(rg.cum_strat!=null?sgn(rg.cum_strat)+"%":"—")+' / 基准 '+(rg.cum_bench!=null?sgn(rg.cum_bench)+"%":"—")+'</span>'
+      +'</div></div>';
+  }).join("") || '<div style="color:var(--tx3);font-size:11.5px">暂无回溯区间，点「＋ 新增区间」添加</div>';
+  var note = $("rgNote");
+  if(note && !note.textContent) note.textContent = "区间各自留存策略组合与起止日期，改动后点「重算」落盘并重跑回溯";
+}
+function findRange(id){ return RANGES.filter(function(r){return r.id===id})[0]; }
+/* 策略组合指纹 —— 把「策略集 + Alpha 集」压成短标签，
+   使不同组合在同一页面上可一眼区分（同名不同组合同样能分辨）。 */
+function comboFingerprint(rg){
+  var st=(rg.strategies||[]).slice().sort().join("/")||"默认";
+  var al=(rg.alphas||[]).slice().map(Number).sort(function(a,b){return a-b}).join(",");
+  var raw = st + (al? "@"+al : "");
+  // 6 位简易哈希：同一组合恒定，不同组合大概率不同
+  var h=0; for(var i=0;i<raw.length;i++){ h=(h*31+raw.charCodeAt(i))>>>0; }
+  var tag = al ? ("α"+al.split(",").length+"#"+h.toString(36).slice(0,3).toUpperCase())
+               : ("S"+h.toString(36).slice(0,4).toUpperCase());
+  return tag;
+}
+function setRangeDate(id, k, v){
+  var rg = findRange(id); if(!rg) return;
+  rg[k] = v||null;
+  drawRanges();
+  noteRg("已修改「"+rg.label+"」的"+(k==="start"?"起始":"终止")+"日期，点该区间「⟳ 重算」生效");
+}
+function noteRg(t){ var n=$("rgNote"); if(n) n.textContent = t; }
+function filterRange(id){ SEL_RANGE = (SEL_RANGE===id? null : id); if(R) render(); }
+function addRange(){
+  var c = currentCombo();
+  var last = RANGES[RANGES.length-1] || {};
+  var d = new Date(Date.now() - 92*864e5);
+  var def = last.start ? last.start : (d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));
+  RANGES.push({id:"r"+Date.now().toString(36), label:"区间"+(RANGES.length+1),
+    strategies:(c.strategies||["量价原则"]).slice(), alphas:(c.alphas||[]).slice(),
+    start:def, end:null, win:[null,null], legs:[], cum_strat:null, cum_bench:null, combo_desc:""});
+  drawRanges();
+  noteRg("已新增区间，请设置起止日期后点「⟳ 重算」");
+}
+/* 确认=删除区间；不点或超时=保留（原 twoStep 会因 render 销毁按钮）。 */
+function delRange(id, btn){
+  var rg = findRange(id);
+  rowAct(btn, "rg:"+id, "✕", "删除", function(){
+    RANGES = RANGES.filter(function(r){return r.id!==id;});
+    if(SEL_RANGE===id) SEL_RANGE = null;
+    pushRanges("已删除区间「"+(rg?rg.label:id)+"」");
+  }, function(){
+    flash("已取消删除，区间「"+(rg?rg.label:id)+"」保留");
+    drawRanges();                 // 复原被twoStep 改掉的按钮文案
+  });
+}
+function syncRangesToCombo(){
+  var c = currentCombo();
+  if(!RANGES.length){ addRange(); return; }
+  RANGES.forEach(function(rg){ rg.strategies = (c.strategies||["量价原则"]).slice(); rg.alphas = (c.alphas||[]).map(Number); });
+  pushRanges("已按 Alpha 池当前组合同步全部区间并重算");
+}
+function recalcRange(id){
+  var rg = findRange(id);
+  pushRanges("按「"+(rg?rg.label:id)+"」设置重跑回溯（区间设置变更需整体重算）");
+}
+function recalcRanges(){ pushRanges("按当前区间设置重跑全部回溯"); }
+function pushRanges(msg){
+  var payload = RANGES.map(function(r){
+    return {id:r.id, label:r.label, strategies:r.strategies, alphas:r.alphas, start:r.start, end:r.end};
+  });
+  noteRg("⟳ 保存区间设置并重算…");
+  fetch("/api/reco/settings",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({replay_ranges:payload})})
+  .then(function(){ return fetch("/api/pipeline/reco",{method:"POST"}); })
+  .then(function(r){ return r.json(); })
+  .then(function(j){ R=j; syncRangesFromState(); render();
+    noteRg("● "+msg+" · "+(((R||{}).meta||{}).generated_at||""));
+    var st=$("rcStatus"); if(st){ st.className="status live"; st.textContent="● "+msg; }
+  })
+  .catch(function(e){ noteRg("失败："+e); });
+}
+
+function drawStratBtns(){
+  var box = $("stratBtns");
+  var html = '<span style="font-size:11px;color:var(--tx3);font-weight:600">策略组合：</span>';
+  STRATS.forEach(function(s){
+    var on = SEL_STRATS.indexOf(s)>=0;
+    html += '<button class="sbtn'+(on?' on':'')+'" data-s="'+s+'" onclick="toggleStrat(\''+s+'\')">'+s+'</button>';
+  });
+  html += '<button class="sbtn" style="background:var(--panel3);color:var(--acc2);border-color:rgba(10,132,255,.3)" onclick="parent.postMessage({type:\'wb_switch_tab\',tab:\'al\'},\'*\')">⛓ Alpha 因子</button>';
+  html += '<button class="sbtn" style="background:var(--acc);color:#fff;border-color:var(--acc);margin-left:auto" onclick="WBRecoRefresh()">⟳ 刷新龙头</button>';
+  box.innerHTML = html;
+}
+window.toggleStrat = function(s){
+  var i = SEL_STRATS.indexOf(s);
+  if(i>=0){ SEL_STRATS.splice(i,1); if(!SEL_STRATS.length) SEL_STRATS.push("量价原则"); }
+  else { if(SEL_STRATS.length===1&&SEL_STRATS[0]==="量价原则"&&s!=="量价原则") SEL_STRATS=[]; SEL_STRATS.push(s); }
+  SEL_STRATS.sort();
+  localStorage.setItem("wb_strategies", JSON.stringify(SEL_STRATS));
+  drawStratBtns();
+};
+/* 引擎 alpha_combo.json 为唯一权威：读取当前组合 → 仅同步本页策略选择（alphas 透传，绝不清空）→ 重算 */
+function syncComboThenReco(){
+  return fetch("/api/alphas/combo").then(function(r){ return r.json(); }).then(function(c){
+    return fetch("/api/alphas/combo",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({builtin:c.builtin||["量价原则","ATR 突破"],alphas:c.alphas||[],strategies:SEL_STRATS})});
+  }).then(function(){ return fetch("/api/pipeline/reco",{method:"POST"}); });
+}
+window.WBRecoRefresh = function(){
+  syncComboThenReco()
+  .then(function(r){return r.json()}).then(function(j){ R=j; render(); })
+  .catch(function(e){ console.error("reco refresh",e); });
+};
+
+/* ===== 表头 tooltip（策略选股逻辑） + ETF 动量推荐 + 两段式行操作 ===== */
+
+/* ---- ① 策略选股逻辑定义（hover 表头显示） ---- */
+var STRAT_TIP_ETF =
+  "<b style='color:var(--acc2)'>ETF 动量</b><br>"
++ "· 每月末按<b>动量原则</b>取强势板块前三，映射到对应行业 ETF 建仓<br>"
++ "· 排序依据：区间涨幅为主（20/60 日），叠加主力资金净流入方向<br>"
++ "· 次月按同一规则换仓，不做择时；月度调仓频率<br>"
++ "· 收益口径：入仓月至次月末的板块指数涨跌幅";
+
+var STRAT_TIP_LEADER =
+  "<b style='color:var(--acc2)'>龙头策略组合</b><br>"
++ "· 在候选池内按所选<b>量价策略</b>（量价原则 / W双底 / 头肩底 等）逐只打分<br>"
++ "· 再叠加<b>板块轮动</b>排序：顺势加权、逆势降权（z 分数）<br>"
++ "· 可并挂 Alpha 池算法（#编号），命中即加权<br>"
++ "· 每行业取得分最高者为该行业龙头";
+
+function initTips(){
+  var box = $("tipBox"); if(!box) return;
+  document.addEventListener("mouseover", function(ev){
+    var th = ev.target.closest ? ev.target.closest(".th-tip") : null;
+    if(!th) return;
+    var txt = th.getAttribute("data-tip") === "STRAT_TIP_ETF" ? STRAT_TIP_ETF
+            : th.getAttribute("data-tip") === "STRAT_TIP_LEADER" ? STRAT_TIP_LEADER : null;
+    if(!txt) return;
+    box.innerHTML = txt; box.style.display = "block";
+    var r = th.getBoundingClientRect();
+    box.style.left = Math.min(Math.max(8, r.left), window.innerWidth - box.offsetWidth - 8) + "px";
+    box.style.top  = (r.bottom + 7) + "px";
+  });
+  document.addEventListener("mouseout", function(ev){
+    var th = ev.target.closest ? ev.target.closest(".th-tip") : null;
+    if(th) $("tipBox").style.display = "none";
+  });
+}
+
+/* ---- 通用两段式行操作：确认=执行 fn，取消=还原 ----
+   原twoStep() 依赖 rgNote/rcStatus 两个全局提示元素，且任一 re-render 就会
+   销毁按钮导致「点了没反应」。这里改为按钮自持状态：取消即恢复原文案。 */
+function rowAct(btn, key, actLabel, cancelLabel, onOk, onCancel){
+  if(ARMED[key]){
+    delete ARMED[key];
+    btn.classList.remove("armed"); btn.textContent = actLabel;
+    onOk && onOk();
+    return;
+  }
+  ARMED[key] = 1;
+  btn.classList.add("armed"); btn.textContent = "确认" + (cancelLabel||"删除") + "?";
+  flash("已点「确认」——再点一次执行" + (cancelLabel||"删除") + "；8 秒内不点自动取消");
+  setTimeout(function(){
+    if(!ARMED[key]) return;
+    delete ARMED[key];
+    btn.classList.remove("armed"); btn.textContent = actLabel;
+    onCancel && onCancel();
+    flash("已取消" + (cancelLabel||"删除") + "，恢复原状");
+  }, 8000);
+}
+function flash(msg){
+  var n = $("rcStatus");
+  if(n){ n.className = "status live"; n.textContent = "● " + msg; }
+}
+
+/* ---- ② ETF 动量推荐：按动量原则取 top3 板块 ---- */
+/* 动量得分 = z 标准化动量 × 0.5 + 主力资金流入方向 × 0.3 + 当日涨幅 × 0.2
+   —— 与 STRAT_TIP_ETF 声明口径一致。z 为板块涨幅的滚动标准化值，
+   资金流入以亿为单位折算后截断到 ±10 分。 */
+var ETF_DEL = JSON.parse(localStorage.getItem("wb_etf_del")||"[]");   // 已删除的板块名
+
+function momentumScore(m){
+  var s = (m.z||0) * 0.5;
+  s += Math.max(-10, Math.min(10, (m.inflow||0)/1e8)) * 0.3;
+  s += (m.pct||0) * 0.2;
+  return Math.round(s*100)/100;
+}
+function renderEtf(){
+  var tb = $("etfRows"); if(!tb) return;
+  var rt = ((R||{}).leaders||{}).rotation || {};
+  var ind = rt.industries || {};
+  var names = Object.keys(ind);
+  if(!names.length){
+    tb.innerHTML = ""; $("etfEmpty").style.display = "block"; return;
+  }
+  $("etfEmpty").style.display = "none";
+  // 从 leaders.picks 反查各板块领涨股（该板块里当日涨幅最高的入选龙头）
+  var leadBy = {};
+  (((R||{}).leaders||{}).picks||[]).forEach(function(p){
+    var k = p.industry; if(!k) return;
+    if(!leadBy[k] || (p.rot_pct||0) > (leadBy[k].rot_pct||0)) leadBy[k] = p;
+  });
+  var rows = names.map(function(n){
+    var b = ind[n] || {};
+    return {name:n, pct:b.pct, pct20:null, pct60:null, inflow:b.inflow, z:b.z,
+            lead: leadBy[n] ? (leadBy[n].name||"") : ""};
+  });
+  rows.forEach(function(r){ r.score = momentumScore(r); });
+  rows.sort(function(a,b){ return b.score - a.score; });
+  var top = rows.slice(0,3);                       // 动量原则：取前三
+
+  tb.innerHTML = top.map(function(r,i){
+    var deleted = ETF_DEL.indexOf(r.name)>=0;
+    var c = r.pct>0 ? "up" : (r.pct<0 ? "dn" : "flat");
+    var key = esc(r.name).replace(/'/g,"");
+    return '<tr'+(deleted?' class="removed"':'')+'>'
+      + '<td class="mono">'+(i+1)+'</td>'
+      + '<td><b>'+esc(r.name)+'</b>'+(deleted?'<span class="badge-dim">已删除</span>':'')+'</td>'
+      + '<td class="mono">'+(deleted?"—":r.score.toFixed(2))+'</td>'
+      + '<td class="mono">'+(r.z==null?"—":sgn(r.z,2))+'</td>'
+      + '<td class="mono '+((deleted||r.inflow==null)?"":(r.inflow>0?"up":"dn"))+'">'
+      +   (r.inflow==null?"—":sgn(r.inflow/1e8,2)+"亿")+'</td>'
+      + '<td class="mono '+(deleted?"":c)+'">'+(r.pct==null?"—":sgn(r.pct)+"%")+'</td>'
+      + '<td style="font-size:11px">'+esc(r.lead||"—")+'</td>'
+      + '<td><div class="rowops"><button type="button" class="del"'
+      +   ' onclick="delEtf(this,\''+key+'\')">删除</button>'
+      +   (deleted?'<button type="button" onclick="undoEtf(\''+key+'\')">撤销</button>':'')
+      + '</div></td></tr>';
+  }).join("");
+}
+function delEtf(btn, name){
+  rowAct(btn, "etf:"+name, "删除", "删除", function(){
+    if(ETF_DEL.indexOf(name)<0){ ETF_DEL.push(name); localStorage.setItem("wb_etf_del", JSON.stringify(ETF_DEL)); }
+    renderEtf(); flash("已删除「"+name+"」（可在同行点「撤销」恢复）");
+  });
+}
+function undoEtf(name){
+  var i = ETF_DEL.indexOf(name);
+  if(i>=0){ ETF_DEL.splice(i,1); localStorage.setItem("wb_etf_del", JSON.stringify(ETF_DEL)); }
+  renderEtf(); flash("已撤销删除「"+name+"」");
+}
+
+function render(){
+  drawStratBtns();
+  drawRanges();
+  renderEtf();
+  autoSyncRanges();
+  var L=R.leaders||{}, picks=L.picks||[];
+  var cb=L.combo||{}, rt=L.rotation||{};
+  var stratStr = cb.strategies && cb.strategies.length ? cb.strategies.join(" + ") : "量价原则";
+  var alphaStr = cb.alphas && cb.alphas.length ? " + Alpha " + cb.alphas.map(function(n){return "#"+n}).join(" ") : "";
+  var activeStr = cb.active ? "（联动中）" : "（默认）";
+  var rotStr = rt.asof ? '板块轮动 <b style="color:var(--acc2)">'+esc(rt.asof)+'</b>（'+esc(rt.source||"—")+'源，排序叠加 ×'+(rt.weight!=null?rt.weight:"—")+'）' : '板块轮动快照不可用（按纯策略分排序）';
+  $("ldNote").innerHTML = '组合 <b style="color:var(--acc2)">'+stratStr+alphaStr+'</b> '+activeStr
+    +' · '+rotStr
+    +' · 龙头池 '+(L.pool? L.pool.industries+" 行业 / "+L.pool.stocks+" 只":"—");
+  $("ldCards").innerHTML = picks.map(function(p,i){
+    var hits=(p.strat_hits||[]).map(function(h){return '<span class="tag">'+esc(h)+'</span>'}).join("");
+    var rotc = (p.rot_pct!=null ? '<span class="tag">板块 '+(p.rot_pct>0?"+":"")+p.rot_pct+'%</span>' : "")
+      + (p.rot_inflow!=null ? '<span class="tag">主力 '+(p.rot_inflow>=0?"+":"")+(p.rot_inflow/1e8).toFixed(1)+'亿</span>' : "")
+      + ((p.rot_z||0)>0.3 ? '<span class="tag" style="background:rgba(18,185,129,.12);border-color:rgba(18,185,129,.4)">轮动顺势</span>'
+         : ((p.rot_z||0)<-0.3 ? '<span class="tag" style="background:rgba(245,69,92,.1);border-color:rgba(245,69,92,.35)">轮动逆势</span>' : ""));
+    var trk = TRACKED[p.code];
+    return '<div class="pick"><span class="rk">#'+(i+1)+'</span>'
+      +'<div class="nm">'+esc(p.name)+'</div><div class="cd">'+esc(p.code)+' · '+esc(p.industry||"")+'</div>'
+      +'<div class="px">'+f2(p.close)+'</div>'
+      +'<div class="hits">'+(rotc||"")+(hits||'<span class="tag" style="opacity:.5">量价原则</span>')+'</div>'
+      +'<div style="margin-top:6px"><button class="chip '+(trk?"":"ok")+'" style="cursor:pointer;font-size:10.5px" '
+      +'onclick="confirmTracking(\''+p.code+'\',\''+esc(p.name)+'\',\''+esc(p.industry||"")+'\','+p.close+')">'
+      +(trk?'✅ 已跟踪':'确认跟踪')+'</button></div></div>';
+  }).join("");
+  $("ldRows").innerHTML = picks.map(function(p){
+    var hits=(p.strat_hits||[]).join(" / ")||"—";
+    var rotc = (p.rot_pct!=null ? '<span class="'+(p.rot_pct>0?"up":"dn")+'">'+(p.rot_pct>0?"+":"")+p.rot_pct+'%</span>' : "—")
+      + (p.rot_inflow!=null ? ' <span class="mono" style="color:var(--tx3)">'+(p.rot_inflow>=0?"+":"")+(p.rot_inflow/1e8).toFixed(1)+'亿</span>' : "")
+      + ((p.rot_z||0)!==0 ? '<div class="mono" style="font-size:9.5px;color:var(--tx3)">z '+(p.rot_z>0?"+":"")+p.rot_z+'</div>' : "");
+    return '<tr><td>'+esc(p.industry||"")+'</td><td><b>'+esc(p.name)+'</b> <span class="mono" style="color:var(--tx3)">'+esc(p.code)+'</span></td>'
+      +'<td class="mono">'+f2(p.close)+'</td><td class="mono">'+f2(p.hh20_prev)+'</td>'
+      +'<td class="mono">'+(p.strength>0?"+":"")+f2(p.strength)+'×ATR</td><td class="mono">'+f2(p.vr20)+'×</td>'
+      +'<td style="font-size:10.5px;color:var(--acc2)">'+esc(hits)+'</td>'
+      +'<td style="font-size:11px">'+rotc+'</td>'
+      +'<td><span class="chip '+(p.near?"warn":"ok")+'">'+(p.near?"接近突破":"突破确认")+'</span></td>'
+      +'<td><button class="chip ok" style="cursor:pointer" onclick="confirmTracking(\''+p.code+'\',\''+esc(p.name)+'\',\''+esc(p.industry||"")+'\','+p.close+')">'
+      +(TRACKED[p.code]?"✅":"确认")+'</button></td></tr>';
+  }).join("") || '<tr><td colspan="10" style="color:var(--tx3)">当期无满足条件的龙头</td></tr>';
+  $("trkNote").textContent = "跟踪自 " + ((L.tracking||{}).since||"—") + " · 上限 92 天";
+  $("trkRows").innerHTML = ((L.tracking||{}).rows||[]).map(function(t,i){
+    var key = t.date+"|"+t.code;
+    return '<tr><td class="mono">'+esc(t.date)+'</td><td>'+esc(t.industry||"")+'</td>'
+      +'<td><b>'+esc(t.name)+'</b> <span class="mono" style="color:var(--tx3)">'+esc(t.code)+'</span></td>'
+      +'<td class="mono">'+t.px0+'</td><td class="mono">'+(t.px1==null?"—":t.px1)+'</td>'
+      +'<td class="mono '+((t.ret||0)>0?"up":((t.ret||0)<0?"dn":"flat"))+'">'+(t.ret==null?"—":sgn(t.ret)+"%")+'</td>'
+      +'<td><div class="rowops">'
+      +   '<button type="button" class="ok" onclick="backtestTracking(this,\''+esc(key).replace(/'/g,"")+'\')">回测</button>'
+      +   '<button type="button" class="del" onclick="removeTracking(this,\''+esc(t.date).replace(/'/g,"")+'\',\''+esc(t.code).replace(/'/g,"")+'\')">移除</button>'
+      + '</div></td></tr>';
+  }).join("") || '<tr><td colspan="7" style="color:var(--tx3)">今日首次推荐，待下次刷新累积</td></tr>';
+  var legs=(L.backtest||{}).legs||[];
+  /* 已删除分段（服务端 settings.deleted_legs 持久化）不参与显示。
+     删除是两段式确认；本地即时剔除并重算累计链，重算/刷新后不会复活。 */
+  var DEL_LEGS = ((R.settings||{}).deleted_legs)||[];
+  legs = legs.filter(function(l){
+    return DEL_LEGS.indexOf((l.range_id||"")+"|"+(l.from||""))<0;
+  });
+  var shown = SEL_RANGE ? legs.filter(function(l){return l.range_id===SEL_RANGE}) : legs;
+  $("btRows").innerHTML = shown.map(function(l){
+    var sc = l.strat_combo||"量价原则";
+    var key = esc((l.range_id||"")+"|"+(l.from||"")).replace(/'/g,"");
+    return '<tr><td><span class="chip">'+esc(l.range_label||l.range_id||"—")+'</span></td>'
+      +'<td class="mono" style="font-size:11px;color:var(--acc2)">'+esc(sc)+'</td>'
+      +'<td class="mono">'+esc(l.from)+' → '+esc(l.to)+'</td>'
+      +'<td>'+(l.cash?'<span class="chip">空仓</span>':(l.picks||[]).map(esc).join(" · "))+'</td>'
+      +'<td class="mono" style="color:'+(l.strat>=0?"var(--up)":"var(--dn)")+'">'+sgn(l.strat)+'%</td>'
+      +'<td class="mono" style="color:var(--tx3)">'+sgn(l.bench)+'%</td>'
+      +'<td class="mono" style="color:var(--gold)">'+sgn(l.excess)+'pp</td>'
+      +'<td class="mono">'+sgn(l.cum_strat)+'%</td><td class="mono" style="color:var(--tx3)">'+sgn(l.cum_bench)+'%</td>'
+      +'<td><div class="rowops">'
+      +   '<button type="button" class="del" onclick="delLeg(this,\''+key+'\')">删除</button>'
+      +'</div></td></tr>';
+  }).join("") || '<tr><td colspan="10" style="color:var(--tx3)">该区间无可用分段（请检查起始/终止日期是否落在有效交易日范围内）</td></tr>';
+  var fn=$("rgFilterNote");
+  if(fn){ var sel=RANGES.filter(function(r){return r.id===SEL_RANGE})[0];
+    fn.textContent = SEL_RANGE ? ("· 当前仅显示「"+(sel?sel.label:SEL_RANGE)+"」的分段") : ""; }
+  var dn=$("legDelNote");
+  if(dn){
+    var nAll=DEL_LEGS.length;
+    var nScope = SEL_RANGE ? DEL_LEGS.filter(function(k){return String(k).split("|")[0]===SEL_RANGE;}).length : nAll;
+    dn.innerHTML = nAll ? ('<span class="chip warn2">已删除 '+nAll+' 段</span>'
+      + (nScope ? '<button class="sbtn" style="padding:2px 9px;font-size:10.5px;margin-left:6px" type="button" onclick="restoreLegs()">恢复'+(nScope>1?'这 '+nScope+' 段':'该段')+'</button>' : ''))
+      : '';
+  }
+  renderCompare();
+}
+function renderCompare(){
+  var etfL=(R.backtest||{}).legs||[];
+  var ranges=((R.leaders||{}).backtest||{}).ranges||[];
+  var cur = SEL_RANGE ? (ranges.filter(function(r){return r.id===SEL_RANGE})[0]||{}) : (ranges[0]||{});
+  var ldL = cur.legs || (((R.leaders||{}).backtest||{}).legs) || [];
+  var eS=etfL.length?etfL[etfL.length-1].cum_strat:null;
+  var eB=etfL.length?etfL[etfL.length-1].cum_bench:null;
+  var lS=ldL.length?ldL[ldL.length-1].cum_strat:null;
+  var lB=ldL.length?ldL[ldL.length-1].cum_bench:null;
+  var el=$("stratCompare"); if(!el) return;
+  el.innerHTML = [
+    {t:"ETF 动量 Top3",v:eS,cl:eS>=0?"var(--up)":"var(--dn)",s:"基准 "+(eB!=null?sgn(eB)+"%":"—"),cls:"etf"},
+    {t:"龙头 策略组合",v:lS,cl:lS>=0?"var(--up)":"var(--dn)",s:"基准 "+(lB!=null?sgn(lB)+"%":"—"),cls:"ld"}
+  ].map(function(c){
+    return '<div class="ccard '+c.cls+'"><div class="t">'+c.t+'</div><div class="v" style="color:'+c.cl+'">'+(c.v!=null?sgn(c.v)+"%":"—")+'</div><div class="s">'+c.s+'</div></div>';
+  }).join("");
+  var months={};
+  etfL.forEach(function(l){var k=l.from.slice(0,7);months[k]=months[k]||{etf_p:"",etf_r:null,bench:null};
+    months[k].etf_p=(l.picks||[]).join(" · ");months[k].etf_r=l.strat;});
+  ldL.forEach(function(l){var k=l.from.slice(0,7);months[k]=months[k]||{etf_p:"",etf_r:null,bench:null,ld_p:"",ld_r:null};
+    months[k].ld_c=l.strat_combo||"";months[k].ld_p=(l.picks||[]).join(" · ");months[k].ld_r=l.strat;months[k].bench=l.bench;});
+  var cmp=$("cmpRows"); if(!cmp) return;
+  // 涨红跌绿，与全 app 一致（--up 红 / --dn 绿）
+  var cls = function(v){ return v==null ? "flat" : (v>0 ? "up" : (v<0 ? "dn" : "flat")); };
+  cmp.innerHTML = Object.keys(months).sort().map(function(k){
+    var m=months[k];
+    return '<tr><td class="mono">'+k+'</td><td style="font-size:11px">'+esc(m.etf_p||"—")+'</td>'
+      +'<td class="mono '+cls(m.etf_r)+'">'+(m.etf_r!=null?sgn(m.etf_r)+"%":"—")+'</td>'
+      +'<td style="font-size:11px">'+esc(m.ld_c||"—")+'</td>'
+      +'<td style="font-size:11px">'+esc(m.ld_p||"—")+'</td>'
+      +'<td class="mono '+cls(m.ld_r)+'">'+(m.ld_r!=null?sgn(m.ld_r)+"%":"—")+'</td>'
+      +'<td class="mono '+cls(m.bench)+'" style="color:'+(m.bench==null?'var(--tx3)':'')+'">'+(m.bench!=null?sgn(m.bench)+"%":"—")+'</td></tr>';
+  }).join("");
+}
+
+$("btnReco").addEventListener("click", function(){
+  var b=$("btnReco"); b.disabled=true;
+  $("rcStatus").className="status busy"; $("rcStatus").textContent="⟳ 同步策略 + 重算…";
+  syncComboThenReco().then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+  .then(function(r){ if(!r.ok){ $("rcStatus").className="status err"; $("rcStatus").textContent="失败："+(r.j.error||""); return; }
+    R=r.j; syncRangesFromState(); render(); $("rcStatus").className="status live"; $("rcStatus").textContent="● 已刷新 · "+R.meta.generated_at;
+  }).catch(function(e){ $("rcStatus").className="status err"; $("rcStatus").textContent="请求失败："+e; })
+  .finally(function(){ b.disabled=false; });
+});
+
+function confirmTracking(code, name, industry, price){
+  if(TRACKED[code]) return;
+  var today = new Date().toISOString().slice(0,10);
+  fetch("/api/tracking/add",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({date:today,code:code,name:name,industry:industry,price:price,source:"leader_manual"})})
+  .then(function(r){return r.json()}).then(function(j){
+    if(j.ok){ TRACKED[code]=true; render();
+      var st=$("rcStatus"); if(st){st.className="status live"; st.textContent="✅ "+name+" 已加入跟踪（92 天）";} }
+  }).catch(function(){});
+}
+/* 确认=执行「回测」，不点/超时=执行「移除」。
+   原实现用 twoStep()，它的提示挂在 rgNote/rcStatus 上，且任何一次 render()
+   都会把按钮连同 ARMED 状态一起销毁 —— 表现为「点了没反应」。
+   改为 rowAct()：按钮自持 armed 状态，且**不触发整表重渲染**，
+   避免执行瞬间按钮消失导致后续点击落空。 */
+function _afterTrkMutate(msg){
+  return fetch("/api/reco/state").then(function(r){return r.json()}).then(function(j){
+    R=j; syncRangesFromState(); render(); flash(msg);
+  });
+}
+function removeTracking(btn, date, code){
+  rowAct(btn, "trk:"+date+":"+code, "删除", "删除", function(){
+    fetch("/api/tracking/remove",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({date:date,code:code})})
+    .then(function(r){return r.json()})
+    .then(function(j){
+      if(j && j.ok){ delete TRACKED[code]; return _afterTrkMutate("已删除 "+code+" 的跟踪记录（原始行情与推荐保留）"); }
+      flash("删除失败：接口未返回 ok");
+    })
+    .catch(function(e){ flash("删除失败："+e); });
+  }, function(){
+    // 取消 → 保持原状，仅提示
+    flash("已取消删除 "+code+"，该跟踪记录保留");
+  });
+}
+function backtestTracking(btn, key){
+  rowAct(btn, "trkbt:"+key, "回测", "回测", function(){
+    recalcRanges();                       /* 进度和结果由它写进状态栏 */
+  }, function(){
+    flash("已取消回测 "+key.split("|")[1]+"，未改动任何数据");
+  });
+}
+
+/* ===== 回溯分段删除（两段式确认，8 秒不点自动取消） =====
+   删除落到服务端 reco_settings.json 的 deleted_legs（"range_id|from"），
+   reco.py 生成 legs 时按该名单剔除 —— 重算/刷新后删除依然有效。
+   本地先剔除并重算累计链，保证即时反馈；恢复入口在「分段明细」标题行。 */
+function _rechain(legs){
+  var cs=1, cb=1;
+  (legs||[]).forEach(function(l){
+    cs *= (1 + (l.strat||0)/100); cb *= (1 + (l.bench||0)/100);
+    l.cum_strat = Math.round((cs-1)*10000)/100; l.cum_bench = Math.round((cb-1)*10000)/100;
+  });
+}
+function delLeg(btn, key){
+  rowAct(btn, "leg:"+key, "删除", "删除", function(){
+    fetch("/api/reco/settings",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({remove_leg:key})})
+    .then(function(r){return r.json()})
+    .then(function(j){
+      if(!(j && j.ok)){ flash("删除失败：接口未返回 ok"); return; }
+      R.settings = R.settings || {};
+      R.settings.deleted_legs = (j.settings && j.settings.deleted_legs) || [];
+      var bt = ((R.leaders||{}).backtest)||{};
+      (bt.ranges||[]).forEach(function(rg){
+        var kept = (rg.legs||[]).filter(function(l){ return (rg.id||"")+"|"+(l.from||"") !== key; });
+        _rechain(kept); rg.legs = kept;
+        rg.cum_strat = kept.length ? kept[kept.length-1].cum_strat : null;
+        rg.cum_bench = kept.length ? kept[kept.length-1].cum_bench : null;
+      });
+      bt.legs = (bt.legs||[]).filter(function(l){ return (l.range_id||"")+"|"+(l.from||"") !== key; });
+      var byRg = {};
+      bt.legs.forEach(function(l){ (byRg[l.range_id||""] = byRg[l.range_id||""] || []).push(l); });
+      Object.keys(byRg).forEach(function(k){ _rechain(byRg[k]); });
+      render();
+      flash("已删除分段「"+key.split("|")[1]+"」—— 重算后仍保持删除，可在「分段明细」处恢复");
+    })
+    .catch(function(e){ flash("删除失败："+e); });
+  }, function(){
+    flash("已取消删除，该分段保留");
+  });
+}
+function restoreLegs(){
+  var dl = ((R.settings||{}).deleted_legs)||[];
+  if(!dl.length){ flash("没有已删除的分段"); return; }
+  var keys = SEL_RANGE ? dl.filter(function(k){return String(k).split("|")[0]===SEL_RANGE;}) : dl;
+  if(!keys.length){ flash("当前筛选区间内没有已删除分段"); return; }
+  flash("⟳ 正在恢复 "+keys.length+" 个已删分段并重算…");
+  var p = Promise.resolve();
+  keys.forEach(function(k){
+    p = p.then(function(){
+      return fetch("/api/reco/settings",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({remove_leg:k, restore:true})});
+    });
+  });
+  p.then(function(){ return fetch("/api/pipeline/reco",{method:"POST"}); })
+   .then(function(r){ return r.json(); })
+   .then(function(j){ R=j; syncRangesFromState(); render();
+      flash("● 已恢复 "+keys.length+" 个分段 · "+(((R||{}).meta||{}).generated_at||"")); })
+   .catch(function(e){ flash("恢复失败："+e); });
+}
+
+/* 组合一致性：引擎 alpha_combo 与 reco.json.leaders.combo 不一致 → 提示按当前组合重算 */
+function checkComboSync(){
+  fetch("/api/alphas/combo").then(function(r){return r.json()}).then(function(c){
+    var eng=(c.alphas||[]).slice().sort(function(a,b){return a-b}).join(",");
+    var used=(((R||{}).leaders||{}).combo||{}).alphas||[];
+    if(eng !== used.slice().sort(function(a,b){return a-b}).join(",")){
+      var st=$("rcStatus"); st.className="status busy";
+      st.textContent="⚠ 推荐池为旧组合产物 · 点「⟳ 刷新推荐池」按当前 Alpha 组合重算";
+    }
+  }).catch(function(){});
+}
+window.WBReloadData = function(){
+  fetch("/api/reco/state").then(function(r){return r.json()}).then(function(j){
+    R=j; syncRangesFromState(); render(); checkComboSync();
+  }).catch(function(){});
+};
+function loadAll(){
+  initTips();                     // 表头 tooltip（选股逻辑定义）
+  fetch("/api/reco/state").then(function(r){return r.json()}).then(function(j){
+    R=j; syncRangesFromState(); render();
+    $("rcStatus").className="status live"; $("rcStatus").textContent="● 已载入 · "+R.meta.generated_at;
+    checkComboSync();
+    var trk = (R.leaders||{}).tracking;
+    if(trk && trk.rows && trk.rows.length){
+      trk.rows.forEach(function(t){ if(t.code) TRACKED[t.code]=true; });
+    }
+  }).catch(function(e){ $("rcStatus").className="status err"; $("rcStatus").textContent="加载失败："+e; });
+}
+loadAll();
+</script>
+<script src="/settings.js"></script>
+</body></html>
