@@ -1,0 +1,37 @@
+name: release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  windows:
+    name: windows portable
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build portable
+        shell: pwsh
+        run: ./scripts/build-win11-portable.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShowMeTheStock-Win11
+          path: win11/*.zip
+          if-no-files-found: error
+
+  macos:
+    name: macos app
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build .app
+        run: bash scripts/build-macos-app.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShowMeTheStock-macOS
+          path: macos/*.zip
+          if-no-files-found: error
