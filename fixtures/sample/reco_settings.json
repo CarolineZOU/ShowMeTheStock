@@ -1,0 +1,16 @@
+{
+ "replay_ranges": [
+  {
+   "id": "demo-1",
+   "start": "2025-10-31",
+   "end": "2026-01-05",
+   "strategies": [
+    "W双底",
+    "量价原则"
+   ],
+   "alphas": [],
+   "label": "2025-10-31 ~ 2026-01-05"
+  }
+ ],
+ "deleted_legs": []
+}

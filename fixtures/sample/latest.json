@@ -1,0 +1,1758 @@
+{
+ "meta": {
+  "generated_at": "2026-01-05 16:00:00",
+  "mode": "demo",
+  "trade_date": "2026-01-05",
+  "framework_note": "演示数据，由脚本随机生成",
+  "ingest_ts": "2026-01-05 16:00:00",
+  "quotes_ts": "2026-01-05 16:00:00",
+  "notes": [
+   "演示数据，由脚本随机生成"
+  ]
+ },
+ "weather": {
+  "items": [
+   {
+    "name": "纳斯达克",
+    "code": ".IXIC",
+    "close": 19017.01,
+    "pct": -0.61,
+    "date": "2026-01-05",
+    "trans": 0.128
+   },
+   {
+    "name": "费城半导体",
+    "code": ".SOX",
+    "close": 4833.34,
+    "pct": 1.44,
+    "date": "2026-01-05",
+    "trans": 0.074
+   },
+   {
+    "name": "英伟达",
+    "code": "NVDA",
+    "close": 144.92,
+    "pct": -0.16,
+    "date": "2026-01-05",
+    "trans": 0.209
+   },
+   {
+    "name": "台积电 ADR",
+    "code": "TSM",
+    "close": 199.31,
+    "pct": -1.41,
+    "date": "2026-01-05",
+    "trans": 0.052
+   },
+   {
+    "name": "中概 KWEB",
+    "code": "KWEB",
+    "close": 33.05,
+    "pct": 0.56,
+    "date": "2026-01-05",
+    "trans": 0.04
+   },
+   {
+    "name": "道琼斯",
+    "code": ".DJI",
+    "close": 40603.56,
+    "pct": -0.25,
+    "date": "2026-01-05",
+    "trans": 0.167
+   },
+   {
+    "name": "恒生指数",
+    "code": "HSI",
+    "close": 23012.4,
+    "pct": 0.46,
+    "date": "2026-01-05",
+    "trans": null
+   },
+   {
+    "name": "日经225",
+    "code": "N225",
+    "close": 38982.62,
+    "pct": -1.17,
+    "date": "2026-01-05",
+    "trans": null
+   },
+   {
+    "name": "韩国 EWY",
+    "code": "EWY",
+    "close": 81.05,
+    "pct": -0.53,
+    "date": "2026-01-05",
+    "trans": null
+   }
+  ],
+  "summary": "3 涨 6 跌（演示数据）"
+ },
+ "ashare": {
+  "indices": [
+   {
+    "code": "000001",
+    "name": "上证指数",
+    "close": 2949.64,
+    "chg": 32.67,
+    "pct": 1.12,
+    "amt_yi": 5551.0
+   },
+   {
+    "code": "399001",
+    "name": "深证成指",
+    "close": 10032.17,
+    "chg": -13.06,
+    "pct": -0.13,
+    "amt_yi": 4839.0
+   },
+   {
+    "code": "399006",
+    "name": "创业板指",
+    "close": 2057.94,
+    "chg": 4.93,
+    "pct": 0.24,
+    "amt_yi": 1524.0
+   },
+   {
+    "code": "000688",
+    "name": "科创50",
+    "close": 978.67,
+    "chg": -10.79,
+    "pct": -1.09,
+    "amt_yi": 2768.0
+   },
+   {
+    "code": "000300",
+    "name": "沪深300",
+    "close": 4099.81,
+    "chg": -0.82,
+    "pct": -0.02,
+    "amt_yi": 5372.0
+   },
+   {
+    "code": "000905",
+    "name": "中证500",
+    "close": 5960.21,
+    "chg": 5.95,
+    "pct": 0.1,
+    "amt_yi": 5306.0
+   },
+   {
+    "code": "000852",
+    "name": "中证1000",
+    "close": 6357.73,
+    "chg": -59.03,
+    "pct": -0.92,
+    "amt_yi": 5205.0
+   }
+  ],
+  "amt_total_yi": 10390.0,
+  "liangbi20": 1.05,
+  "analysis": {
+   "asof": "2026-01-05",
+   "basis": "演示数据，由脚本随机生成",
+   "price": {
+    "last": 2949.64,
+    "chg_1d": 1.12,
+    "chg_5d": -2.63,
+    "chg_20d": -1.55,
+    "chg_yoy": 3.1,
+    "pos20_pct": 25.4,
+    "pos60_pct": 46.4,
+    "asof": "2026-01-05"
+   },
+   "volume": {
+    "amt_now_yi": 10390.0,
+    "amt20_yi": 9870.0,
+    "amt120_yi": 9351.0,
+    "vs20": 1.05,
+    "liangbi": 1.06
+   },
+   "breadth": {
+    "up": 2860,
+    "down": 2240,
+    "up_pct": 55.0,
+    "ratio": 1.28,
+    "zt": 52,
+    "dt": 9,
+    "degraded": false,
+    "source": "演示数据，由脚本随机生成"
+   },
+   "structure": {
+    "strongest": "上证指数 +1.12%",
+    "weakest": "科创50 -1.09%",
+    "divergence": 2.21,
+    "up": 3,
+    "down": 4
+   },
+   "forecast": {
+    "label": "中性偏多",
+    "net_votes": 1,
+    "votes": 5,
+    "method": "规则投票（演示）",
+    "points": [
+     "成交额高于 20 日均值",
+     "上涨家数多于下跌家数",
+     "上证指数相对较强"
+    ],
+    "points_all": [
+     "成交额高于 20 日均值",
+     "上涨家数多于下跌家数",
+     "上证指数相对较强",
+     "两融余额 60 日小幅上升",
+     "外盘涨跌互现",
+     "国债收益率变化不大"
+    ]
+   }
+  }
+ },
+ "liquidity": {
+  "index": 42.5,
+  "asof": "2026-01-05",
+  "band": {
+   "label": "中性",
+   "cls": "flat"
+  },
+  "factors": [
+   {
+    "name": "10Y 国债",
+    "value": "1.85%",
+    "updated": "2026-01-05",
+    "score": 59.1,
+    "weight": 0.2,
+    "direction": "逆"
+   },
+   {
+    "name": "US10Y 60 日变化",
+    "value": "+0.12pp",
+    "updated": "2026-01-05",
+    "score": 17.4,
+    "weight": 0.2,
+    "direction": "逆"
+   },
+   {
+    "name": "量能比（20/120 日）",
+    "value": "1.06",
+    "updated": "2026-01-05",
+    "score": 22.6,
+    "weight": 0.2,
+    "direction": "正"
+   },
+   {
+    "name": "信用脉冲",
+    "value": "+0.8pp",
+    "updated": "2026-01-05",
+    "score": 39.5,
+    "weight": 0.15,
+    "direction": "正"
+   },
+   {
+    "name": "两融余额 60 日",
+    "value": "+3.1%",
+    "updated": "2026-01-05",
+    "score": 67.3,
+    "weight": 0.15,
+    "direction": "正"
+   },
+   {
+    "name": "M1−M2 剪刀差",
+    "value": "-3.7pp",
+    "updated": "2026-01-05",
+    "score": 66.2,
+    "weight": 0.1,
+    "direction": "正"
+   }
+  ],
+  "daily": {
+   "asof": "2026-01-05",
+   "amt20_yi": 9870.0,
+   "amt120_yi": 9351.0,
+   "liangbi": 1.06,
+   "margin_ts": "2026-01-02",
+   "margin_gap_days": 1,
+   "cn10y_ts": "2026-01-05",
+   "note": "演示数据，由脚本随机生成"
+  },
+  "status_rows": [
+   {
+    "k": "数据日期",
+    "v": "2026-01-05"
+   },
+   {
+    "k": "两融",
+    "v": "2026-01-02"
+   },
+   {
+    "k": "国债收益率",
+    "v": "2026-01-05"
+   },
+   {
+    "k": "成交额",
+    "v": "2026-01-05"
+   },
+   {
+    "k": "说明",
+    "v": "演示数据，由脚本随机生成"
+   }
+  ]
+ },
+ "prosperity": {
+  "index": 33.8,
+  "band": {
+   "label": "收缩",
+   "cls": "dn"
+  },
+  "factors": [
+   {
+    "name": "M1 同比 3 个月变化",
+    "value": "+0.4pp",
+    "updated": "2026-01-05",
+    "score": 18.1,
+    "weight": 0.25,
+    "direction": "正"
+   },
+   {
+    "name": "M1 同比",
+    "value": "+4.2%",
+    "updated": "2026-01-05",
+    "score": 64.6,
+    "weight": 0.2,
+    "direction": "正"
+   },
+   {
+    "name": "剪刀差 3 个月变化",
+    "value": "+0.6pp",
+    "updated": "2026-01-05",
+    "score": 38.0,
+    "weight": 0.2,
+    "direction": "正"
+   },
+   {
+    "name": "信用脉冲",
+    "value": "+0.8pp",
+    "updated": "2026-01-05",
+    "score": 24.9,
+    "weight": 0.35,
+    "direction": "正"
+   }
+  ],
+  "daily": {
+   "asof": "2026-01-05",
+   "m1_ts": "2025-12",
+   "m1_gap_days": 5,
+   "note": "演示数据，由脚本随机生成"
+  },
+  "context_rows": [
+   {
+    "name": "制造业 PMI",
+    "value": "50.1",
+    "period": "2025-12",
+    "note": "演示数据，由脚本随机生成"
+   },
+   {
+    "name": "PPI 同比",
+    "value": "-1.2%",
+    "period": "2025-12",
+    "note": "演示数据，由脚本随机生成"
+   },
+   {
+    "name": "工业增加值同比",
+    "value": "+5.6%",
+    "period": "2025-12",
+    "note": "演示数据，由脚本随机生成"
+   },
+   {
+    "name": "社融存量同比",
+    "value": "+8.2%",
+    "period": "2025-12",
+    "note": "演示数据，由脚本随机生成"
+   }
+  ]
+ },
+ "position_ref": {
+  "score": 42.5,
+  "anchor": 4.2,
+  "band": "约 4 成",
+  "yoy_pp": -3.0,
+  "yoy_base": "2025-01-06",
+  "date": "2026-01-05",
+  "basis": "流动性指数 ÷ 10",
+  "source": "演示数据，由脚本随机生成"
+ },
+ "sources": [
+  {
+   "name": "A股指数",
+   "status": "ok",
+   "ts": "2026-01-05 16:00:00",
+   "note": "演示数据，由脚本随机生成",
+   "fallback": "",
+   "fallback_tried": false,
+   "fallback_ok": false,
+   "fallback_result": ""
+  },
+  {
+   "name": "全球指数",
+   "status": "ok",
+   "ts": "2026-01-05 16:00:00",
+   "note": "演示数据，由脚本随机生成",
+   "fallback": "",
+   "fallback_tried": false,
+   "fallback_ok": false,
+   "fallback_result": ""
+  },
+  {
+   "name": "涨跌家数",
+   "status": "ok",
+   "ts": "2026-01-05 16:00:00",
+   "note": "演示数据，由脚本随机生成",
+   "fallback": "",
+   "fallback_tried": false,
+   "fallback_ok": false,
+   "fallback_result": ""
+  },
+  {
+   "name": "行业板块",
+   "status": "ok",
+   "ts": "2026-01-05 16:00:00",
+   "note": "演示数据，由脚本随机生成",
+   "fallback": "",
+   "fallback_tried": false,
+   "fallback_ok": false,
+   "fallback_result": ""
+  },
+  {
+   "name": "货币供应",
+   "status": "ok",
+   "ts": "2026-01-05 16:00:00",
+   "note": "演示数据，由脚本随机生成",
+   "fallback": "",
+   "fallback_tried": false,
+   "fallback_ok": false,
+   "fallback_result": ""
+  },
+  {
+   "name": "社会融资",
+   "status": "ok",
+   "ts": "2026-01-05 16:00:00",
+   "note": "演示数据，由脚本随机生成",
+   "fallback": "",
+   "fallback_tried": false,
+   "fallback_ok": false,
+   "fallback_result": ""
+  },
+  {
+   "name": "国债收益率",
+   "status": "ok",
+   "ts": "2026-01-05 16:00:00",
+   "note": "演示数据，由脚本随机生成",
+   "fallback": "",
+   "fallback_tried": false,
+   "fallback_ok": false,
+   "fallback_result": ""
+  },
+  {
+   "name": "两融余额",
+   "status": "ok",
+   "ts": "2026-01-05 16:00:00",
+   "note": "演示数据，由脚本随机生成",
+   "fallback": "",
+   "fallback_tried": false,
+   "fallback_ok": false,
+   "fallback_result": ""
+  },
+  {
+   "name": "成交额",
+   "status": "ok",
+   "ts": "2026-01-05 16:00:00",
+   "note": "演示数据，由脚本随机生成",
+   "fallback": "",
+   "fallback_tried": false,
+   "fallback_ok": false,
+   "fallback_result": ""
+  },
+  {
+   "name": "外部指标",
+   "status": "ok",
+   "ts": "2026-01-05 16:00:00",
+   "note": "演示数据，由脚本随机生成",
+   "fallback": "",
+   "fallback_tried": false,
+   "fallback_ok": false,
+   "fallback_result": ""
+  }
+ ],
+ "breadth": {
+  "up": 2860,
+  "down": 2240,
+  "flat": 100,
+  "total": 5200,
+  "ratio": 1.28,
+  "up_pct": 55.0,
+  "zt": 52,
+  "dt": 9,
+  "up5": 148,
+  "dn5": 61,
+  "pages": 52,
+  "ts": "2026-01-05 16:00:00",
+  "boards": {
+   "up": 27,
+   "down": 22,
+   "total": 49,
+   "divergence": 4.7,
+   "strongest": "塑料制品 +2.24%",
+   "weakest": "纺织服装 -2.46%",
+   "list": [
+    {
+     "name": "塑料制品",
+     "pct": 2.24
+    },
+    {
+     "name": "化学制药",
+     "pct": 1.94
+    },
+    {
+     "name": "燃气",
+     "pct": 1.94
+    },
+    {
+     "name": "白酒",
+     "pct": 1.77
+    },
+    {
+     "name": "医疗器械",
+     "pct": 1.65
+    },
+    {
+     "name": "家用电器",
+     "pct": 1.62
+    },
+    {
+     "name": "保险",
+     "pct": 1.62
+    },
+    {
+     "name": "光学光电子",
+     "pct": 1.6
+    },
+    {
+     "name": "造纸包装",
+     "pct": 1.51
+    },
+    {
+     "name": "证券",
+     "pct": 1.48
+    },
+    {
+     "name": "船舶制造",
+     "pct": 1.39
+    },
+    {
+     "name": "风电设备",
+     "pct": 1.18
+    },
+    {
+     "name": "航运港口",
+     "pct": 1.16
+    },
+    {
+     "name": "食品加工",
+     "pct": 1.14
+    },
+    {
+     "name": "煤炭开采",
+     "pct": 1.13
+    },
+    {
+     "name": "航天航空",
+     "pct": 1.13
+    },
+    {
+     "name": "石油石化",
+     "pct": 0.97
+    },
+    {
+     "name": "影视院线",
+     "pct": 0.74
+    },
+    {
+     "name": "中药",
+     "pct": 0.69
+    },
+    {
+     "name": "光伏设备",
+     "pct": 0.61
+    },
+    {
+     "name": "教育",
+     "pct": 0.6
+    },
+    {
+     "name": "工程机械",
+     "pct": 0.59
+    },
+    {
+     "name": "银行",
+     "pct": 0.59
+    },
+    {
+     "name": "钢铁",
+     "pct": 0.53
+    },
+    {
+     "name": "房地产开发",
+     "pct": 0.37
+    },
+    {
+     "name": "软件开发",
+     "pct": 0.34
+    },
+    {
+     "name": "航空机场",
+     "pct": 0.34
+    },
+    {
+     "name": "商业零售",
+     "pct": -0.01
+    },
+    {
+     "name": "电网设备",
+     "pct": -0.02
+    },
+    {
+     "name": "消费电子",
+     "pct": -0.27
+    },
+    {
+     "name": "物流",
+     "pct": -0.3
+    },
+    {
+     "name": "旅游酒店",
+     "pct": -0.39
+    },
+    {
+     "name": "汽车整车",
+     "pct": -0.42
+    },
+    {
+     "name": "化学原料",
+     "pct": -0.57
+    },
+    {
+     "name": "贵金属",
+     "pct": -0.71
+    },
+    {
+     "name": "电力",
+     "pct": -0.72
+    },
+    {
+     "name": "军工电子",
+     "pct": -1.11
+    },
+    {
+     "name": "计算机设备",
+     "pct": -1.13
+    },
+    {
+     "name": "汽车零部件",
+     "pct": -1.14
+    },
+    {
+     "name": "游戏",
+     "pct": -1.33
+    },
+    {
+     "name": "铁路公路",
+     "pct": -1.35
+    },
+    {
+     "name": "水泥建材",
+     "pct": -1.43
+    },
+    {
+     "name": "电池",
+     "pct": -1.45
+    },
+    {
+     "name": "半导体",
+     "pct": -1.64
+    },
+    {
+     "name": "有色金属",
+     "pct": -1.78
+    },
+    {
+     "name": "通信设备",
+     "pct": -2.09
+    },
+    {
+     "name": "环保",
+     "pct": -2.13
+    },
+    {
+     "name": "农牧饲渔",
+     "pct": -2.24
+    },
+    {
+     "name": "纺织服装",
+     "pct": -2.46
+    }
+   ],
+   "top": [
+    {
+     "name": "塑料制品",
+     "pct": 2.24
+    },
+    {
+     "name": "化学制药",
+     "pct": 1.94
+    },
+    {
+     "name": "燃气",
+     "pct": 1.94
+    },
+    {
+     "name": "白酒",
+     "pct": 1.77
+    },
+    {
+     "name": "医疗器械",
+     "pct": 1.65
+    }
+   ],
+   "bottom": [
+    {
+     "name": "有色金属",
+     "pct": -1.78
+    },
+    {
+     "name": "通信设备",
+     "pct": -2.09
+    },
+    {
+     "name": "环保",
+     "pct": -2.13
+    },
+    {
+     "name": "农牧饲渔",
+     "pct": -2.24
+    },
+    {
+     "name": "纺织服装",
+     "pct": -2.46
+    }
+   ],
+   "ts": "2026-01-05 16:00:00"
+  }
+ },
+ "policy": {
+  "asof": "2026-01-05 16:00:00",
+  "source": "演示数据，由脚本随机生成",
+  "notes": [
+   "演示数据，由脚本随机生成"
+  ],
+  "china_monthly": [
+   {
+    "name": "M1 同比",
+    "value": "4.2%",
+    "period": "2025-12",
+    "note": "演示数据，由脚本随机生成"
+   },
+   {
+    "name": "M2 同比",
+    "value": "7.9%",
+    "period": "2025-12",
+    "note": "演示数据，由脚本随机生成"
+   },
+   {
+    "name": "制造业 PMI",
+    "value": "50.1",
+    "period": "2025-12",
+    "note": "演示数据，由脚本随机生成"
+   },
+   {
+    "name": "PPI 同比",
+    "value": "-1.2%",
+    "period": "2025-12",
+    "note": "演示数据，由脚本随机生成"
+   }
+  ],
+  "external": [
+   {
+    "name": "美元指数",
+    "code": "DINIW",
+    "kind": "汇率",
+    "close": 102.48,
+    "pct": -1.14,
+    "prev": 103.66,
+    "ts": "2026-01-05 16:00:00",
+    "date": "2026-01-05"
+   },
+   {
+    "name": "布伦特原油",
+    "code": "hf_OIL",
+    "kind": "商品",
+    "close": 67.95,
+    "pct": 0.56,
+    "prev": 67.57,
+    "ts": "2026-01-05 16:00:00",
+    "date": "2026-01-05"
+   },
+   {
+    "name": "美铜",
+    "code": "hf_HG",
+    "kind": "商品",
+    "close": 5.1,
+    "pct": -1.09,
+    "prev": 5.16,
+    "ts": "2026-01-05 16:00:00",
+    "date": "2026-01-05"
+   },
+   {
+    "name": "黄金",
+    "code": "hf_GC",
+    "kind": "商品",
+    "close": 2959.5,
+    "pct": 1.43,
+    "prev": 2917.78,
+    "ts": "2026-01-05 16:00:00",
+    "date": "2026-01-05"
+   },
+   {
+    "name": "日经225",
+    "code": "int_nikkei",
+    "kind": "亚太",
+    "close": 39454.76,
+    "pct": -0.62,
+    "prev": 39700.91,
+    "ts": "2026-01-05 16:00:00",
+    "date": "2026-01-05"
+   },
+   {
+    "name": "韩国 EWY",
+    "code": "gb_ewy",
+    "kind": "亚太",
+    "close": 78.29,
+    "pct": 1.19,
+    "prev": 77.37,
+    "ts": "2026-01-05 16:00:00",
+    "date": "2026-01-05"
+   }
+  ],
+  "events": [
+   {
+    "date": "2026-01-02",
+    "region": "中国",
+    "name": "制造业 PMI",
+    "value": 49.1,
+    "prev": 49.3,
+    "forecast": 50.0,
+    "released": true,
+    "title": "中国制造业 PMI公布值 49.1",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2026-01-02",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-12-31",
+    "region": "中国",
+    "name": "M1 同比",
+    "value": 4.5,
+    "prev": 3.1,
+    "forecast": 4.4,
+    "released": true,
+    "title": "中国M1 同比公布值 4.5%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-12-31",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-12-29",
+    "region": "中国",
+    "name": "PPI 同比",
+    "value": -1.1,
+    "prev": -0.6,
+    "forecast": -2.0,
+    "released": true,
+    "title": "中国PPI 同比公布值 -1.1%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-12-29",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-12-25",
+    "region": "中国",
+    "name": "工业增加值同比",
+    "value": 4.7,
+    "prev": 6.0,
+    "forecast": 6.5,
+    "released": true,
+    "title": "中国工业增加值同比公布值 4.7%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-12-25",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-12-23",
+    "region": "美国",
+    "name": "CPI 同比",
+    "value": 2.2,
+    "prev": 2.9,
+    "forecast": 3.0,
+    "released": true,
+    "title": "美国CPI 同比公布值 2.2%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-12-23",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-12-19",
+    "region": "美国",
+    "name": "失业率",
+    "value": 3.9,
+    "prev": 4.1,
+    "forecast": 4.0,
+    "released": true,
+    "title": "美国失业率公布值 3.9%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-12-19",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-12-17",
+    "region": "美国",
+    "name": "ISM 制造业",
+    "value": 50.4,
+    "prev": 49.4,
+    "forecast": 50.2,
+    "released": true,
+    "title": "美国ISM 制造业公布值 50.4",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-12-17",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-12-15",
+    "region": "美国",
+    "name": "新增非农（万人）",
+    "value": 13.8,
+    "prev": 8.0,
+    "forecast": 17.5,
+    "released": true,
+    "title": "美国新增非农（万人）公布值 13.8",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-12-15",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-12-11",
+    "region": "中国",
+    "name": "制造业 PMI",
+    "value": 49.5,
+    "prev": 48.9,
+    "forecast": 50.0,
+    "released": true,
+    "title": "中国制造业 PMI公布值 49.5",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-12-11",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-12-09",
+    "region": "中国",
+    "name": "M1 同比",
+    "value": 4.0,
+    "prev": 3.4,
+    "forecast": 5.2,
+    "released": true,
+    "title": "中国M1 同比公布值 4.0%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-12-09",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-12-05",
+    "region": "中国",
+    "name": "PPI 同比",
+    "value": -0.1,
+    "prev": -1.1,
+    "forecast": -0.8,
+    "released": true,
+    "title": "中国PPI 同比公布值 -0.1%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-12-05",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-12-03",
+    "region": "中国",
+    "name": "工业增加值同比",
+    "value": 4.6,
+    "prev": 4.2,
+    "forecast": 4.9,
+    "released": true,
+    "title": "中国工业增加值同比公布值 4.6%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-12-03",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-12-01",
+    "region": "美国",
+    "name": "CPI 同比",
+    "value": 2.6,
+    "prev": 2.9,
+    "forecast": 2.9,
+    "released": true,
+    "title": "美国CPI 同比公布值 2.6%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-12-01",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-11-27",
+    "region": "美国",
+    "name": "失业率",
+    "value": 4.4,
+    "prev": 4.2,
+    "forecast": 4.5,
+    "released": true,
+    "title": "美国失业率公布值 4.4%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-11-27",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-11-25",
+    "region": "美国",
+    "name": "ISM 制造业",
+    "value": 49.7,
+    "prev": 49.7,
+    "forecast": 50.4,
+    "released": true,
+    "title": "美国ISM 制造业公布值 49.7",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-11-25",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-11-21",
+    "region": "美国",
+    "name": "新增非农（万人）",
+    "value": 23.4,
+    "prev": 9.7,
+    "forecast": 16.7,
+    "released": true,
+    "title": "美国新增非农（万人）公布值 23.4",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-11-21",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-11-19",
+    "region": "中国",
+    "name": "制造业 PMI",
+    "value": 50.5,
+    "prev": 50.2,
+    "forecast": 51.2,
+    "released": true,
+    "title": "中国制造业 PMI公布值 50.5",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-11-19",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-11-17",
+    "region": "中国",
+    "name": "M1 同比",
+    "value": 2.7,
+    "prev": 4.3,
+    "forecast": 4.0,
+    "released": true,
+    "title": "中国M1 同比公布值 2.7%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-11-17",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-11-13",
+    "region": "中国",
+    "name": "PPI 同比",
+    "value": -1.7,
+    "prev": -0.5,
+    "forecast": -1.6,
+    "released": true,
+    "title": "中国PPI 同比公布值 -1.7%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-11-13",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-11-11",
+    "region": "中国",
+    "name": "工业增加值同比",
+    "value": 5.8,
+    "prev": 5.9,
+    "forecast": 5.8,
+    "released": true,
+    "title": "中国工业增加值同比公布值 5.8%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-11-11",
+    "surprise": "符合预期",
+    "direction": "flat"
+   },
+   {
+    "date": "2025-11-07",
+    "region": "美国",
+    "name": "CPI 同比",
+    "value": 2.7,
+    "prev": 3.0,
+    "forecast": 2.0,
+    "released": true,
+    "title": "美国CPI 同比公布值 2.7%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-11-07",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-11-05",
+    "region": "美国",
+    "name": "失业率",
+    "value": 4.4,
+    "prev": 4.3,
+    "forecast": 4.3,
+    "released": true,
+    "title": "美国失业率公布值 4.4%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-11-05",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-11-03",
+    "region": "美国",
+    "name": "ISM 制造业",
+    "value": 48.7,
+    "prev": 47.1,
+    "forecast": 49.4,
+    "released": true,
+    "title": "美国ISM 制造业公布值 48.7",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-11-03",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-10-30",
+    "region": "美国",
+    "name": "新增非农（万人）",
+    "value": 15.6,
+    "prev": 17.2,
+    "forecast": 5.9,
+    "released": true,
+    "title": "美国新增非农（万人）公布值 15.6",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-10-30",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-10-28",
+    "region": "中国",
+    "name": "制造业 PMI",
+    "value": 49.7,
+    "prev": 49.6,
+    "forecast": 48.5,
+    "released": true,
+    "title": "中国制造业 PMI公布值 49.7",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-10-28",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-10-24",
+    "region": "中国",
+    "name": "M1 同比",
+    "value": 3.3,
+    "prev": 5.5,
+    "forecast": 4.2,
+    "released": true,
+    "title": "中国M1 同比公布值 3.3%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-10-24",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-10-22",
+    "region": "中国",
+    "name": "PPI 同比",
+    "value": -1.9,
+    "prev": -0.7,
+    "forecast": 0.0,
+    "released": true,
+    "title": "中国PPI 同比公布值 -1.9%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-10-22",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-10-20",
+    "region": "中国",
+    "name": "工业增加值同比",
+    "value": 7.9,
+    "prev": 6.0,
+    "forecast": 5.8,
+    "released": true,
+    "title": "中国工业增加值同比公布值 7.9%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-10-20",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-10-16",
+    "region": "美国",
+    "name": "CPI 同比",
+    "value": 2.3,
+    "prev": 2.7,
+    "forecast": 2.3,
+    "released": true,
+    "title": "美国CPI 同比公布值 2.3%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-10-16",
+    "surprise": "符合预期",
+    "direction": "flat"
+   },
+   {
+    "date": "2025-10-14",
+    "region": "美国",
+    "name": "失业率",
+    "value": 4.5,
+    "prev": 4.0,
+    "forecast": 4.5,
+    "released": true,
+    "title": "美国失业率公布值 4.5%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-10-14",
+    "surprise": "符合预期",
+    "direction": "flat"
+   },
+   {
+    "date": "2025-10-10",
+    "region": "美国",
+    "name": "ISM 制造业",
+    "value": 50.3,
+    "prev": 50.3,
+    "forecast": 49.7,
+    "released": true,
+    "title": "美国ISM 制造业公布值 50.3",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-10-10",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-10-08",
+    "region": "美国",
+    "name": "新增非农（万人）",
+    "value": 8.1,
+    "prev": 15.7,
+    "forecast": 16.1,
+    "released": true,
+    "title": "美国新增非农（万人）公布值 8.1",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-10-08",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-10-06",
+    "region": "中国",
+    "name": "制造业 PMI",
+    "value": 50.8,
+    "prev": 49.9,
+    "forecast": 49.5,
+    "released": true,
+    "title": "中国制造业 PMI公布值 50.8",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-10-06",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-10-02",
+    "region": "中国",
+    "name": "M1 同比",
+    "value": 4.7,
+    "prev": 3.4,
+    "forecast": 4.3,
+    "released": true,
+    "title": "中国M1 同比公布值 4.7%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-10-02",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-09-30",
+    "region": "中国",
+    "name": "PPI 同比",
+    "value": -1.7,
+    "prev": -0.7,
+    "forecast": -1.2,
+    "released": true,
+    "title": "中国PPI 同比公布值 -1.7%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-09-30",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-09-26",
+    "region": "中国",
+    "name": "工业增加值同比",
+    "value": 5.3,
+    "prev": 6.7,
+    "forecast": 4.3,
+    "released": true,
+    "title": "中国工业增加值同比公布值 5.3%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-09-26",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-09-24",
+    "region": "美国",
+    "name": "CPI 同比",
+    "value": 2.6,
+    "prev": 2.6,
+    "forecast": 2.9,
+    "released": true,
+    "title": "美国CPI 同比公布值 2.6%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-09-24",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-09-22",
+    "region": "美国",
+    "name": "失业率",
+    "value": 4.2,
+    "prev": 4.3,
+    "forecast": 4.1,
+    "released": true,
+    "title": "美国失业率公布值 4.2%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-09-22",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-09-18",
+    "region": "美国",
+    "name": "ISM 制造业",
+    "value": 49.0,
+    "prev": 48.6,
+    "forecast": 48.4,
+    "released": true,
+    "title": "美国ISM 制造业公布值 49.0",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-09-18",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-09-16",
+    "region": "美国",
+    "name": "新增非农（万人）",
+    "value": -2.8,
+    "prev": 18.9,
+    "forecast": 17.1,
+    "released": true,
+    "title": "美国新增非农（万人）公布值 -2.8",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-09-16",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-09-12",
+    "region": "中国",
+    "name": "制造业 PMI",
+    "value": 48.8,
+    "prev": 49.6,
+    "forecast": 50.9,
+    "released": true,
+    "title": "中国制造业 PMI公布值 48.8",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-09-12",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-09-10",
+    "region": "中国",
+    "name": "M1 同比",
+    "value": 4.0,
+    "prev": 4.2,
+    "forecast": 4.2,
+    "released": true,
+    "title": "中国M1 同比公布值 4.0%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-09-10",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-09-08",
+    "region": "中国",
+    "name": "PPI 同比",
+    "value": -0.2,
+    "prev": -1.8,
+    "forecast": -1.3,
+    "released": true,
+    "title": "中国PPI 同比公布值 -0.2%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-09-08",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-09-04",
+    "region": "中国",
+    "name": "工业增加值同比",
+    "value": 4.7,
+    "prev": 4.9,
+    "forecast": 5.6,
+    "released": true,
+    "title": "中国工业增加值同比公布值 4.7%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-09-04",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-09-02",
+    "region": "美国",
+    "name": "CPI 同比",
+    "value": 3.1,
+    "prev": 2.5,
+    "forecast": 2.5,
+    "released": true,
+    "title": "美国CPI 同比公布值 3.1%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-09-02",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-08-29",
+    "region": "美国",
+    "name": "失业率",
+    "value": 4.0,
+    "prev": 4.4,
+    "forecast": 4.5,
+    "released": true,
+    "title": "美国失业率公布值 4.0%",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "red",
+    "asof": "2025-08-29",
+    "surprise": "低于预期",
+    "direction": "down"
+   },
+   {
+    "date": "2025-08-27",
+    "region": "美国",
+    "name": "ISM 制造业",
+    "value": 50.6,
+    "prev": 48.7,
+    "forecast": 47.1,
+    "released": true,
+    "title": "美国ISM 制造业公布值 50.6",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-08-27",
+    "surprise": "超预期",
+    "direction": "up"
+   },
+   {
+    "date": "2025-08-25",
+    "region": "美国",
+    "name": "新增非农（万人）",
+    "value": 20.0,
+    "prev": 18.9,
+    "forecast": 8.5,
+    "released": true,
+    "title": "美国新增非农（万人）公布值 20.0",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2025-08-25",
+    "surprise": "超预期",
+    "direction": "up"
+   }
+  ],
+  "upcoming": [
+   {
+    "date": "2026-01-08",
+    "region": "中国",
+    "name": "制造业 PMI",
+    "value": null,
+    "prev": 50.1,
+    "forecast": 50.0,
+    "released": false,
+    "title": "中国制造业 PMI待公布",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2026-01-05",
+    "surprise": null,
+    "direction": "flat"
+   },
+   {
+    "date": "2026-01-10",
+    "region": "中国",
+    "name": "M1 同比",
+    "value": null,
+    "prev": 4.2,
+    "forecast": 4.0,
+    "released": false,
+    "title": "中国M1 同比待公布",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2026-01-05",
+    "surprise": null,
+    "direction": "flat"
+   },
+   {
+    "date": "2026-01-12",
+    "region": "中国",
+    "name": "PPI 同比",
+    "value": null,
+    "prev": -1.3,
+    "forecast": -1.2,
+    "released": false,
+    "title": "中国PPI 同比待公布",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2026-01-05",
+    "surprise": null,
+    "direction": "flat"
+   },
+   {
+    "date": "2026-01-14",
+    "region": "中国",
+    "name": "工业增加值同比",
+    "value": null,
+    "prev": 5.9,
+    "forecast": 5.5,
+    "released": false,
+    "title": "中国工业增加值同比待公布",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2026-01-05",
+    "surprise": null,
+    "direction": "flat"
+   },
+   {
+    "date": "2026-01-16",
+    "region": "美国",
+    "name": "CPI 同比",
+    "value": null,
+    "prev": 2.7,
+    "forecast": 2.7,
+    "released": false,
+    "title": "美国CPI 同比待公布",
+    "detail": "演示数据，由脚本随机生成",
+    "level": "yellow",
+    "asof": "2026-01-05",
+    "surprise": null,
+    "direction": "flat"
+   }
+  ],
+  "industry": {
+   "asof": "2026-01-05 16:00:00",
+   "source": "演示数据，由脚本随机生成",
+   "leaders": [
+    {
+     "name": "塑料制品",
+     "pct": 2.24,
+     "amount": 192.7,
+     "leader": "示例龙头01"
+    },
+    {
+     "name": "化学制药",
+     "pct": 1.94,
+     "amount": 245.7,
+     "leader": "示例龙头02"
+    },
+    {
+     "name": "燃气",
+     "pct": 1.94,
+     "amount": 409.7,
+     "leader": "示例龙头03"
+    },
+    {
+     "name": "白酒",
+     "pct": 1.77,
+     "amount": 540.9,
+     "leader": "示例龙头04"
+    },
+    {
+     "name": "医疗器械",
+     "pct": 1.65,
+     "amount": 670.1,
+     "leader": "示例龙头05"
+    },
+    {
+     "name": "家用电器",
+     "pct": 1.62,
+     "amount": 199.3,
+     "leader": "示例龙头06"
+    }
+   ],
+   "laggards": [
+    {
+     "name": "纺织服装",
+     "pct": -2.46,
+     "amount": 571.1,
+     "leader": "示例龙头49"
+    },
+    {
+     "name": "农牧饲渔",
+     "pct": -2.24,
+     "amount": 113.9,
+     "leader": "示例龙头48"
+    },
+    {
+     "name": "环保",
+     "pct": -2.13,
+     "amount": 493.8,
+     "leader": "示例龙头47"
+    },
+    {
+     "name": "通信设备",
+     "pct": -2.09,
+     "amount": 660.8,
+     "leader": "示例龙头46"
+    },
+    {
+     "name": "有色金属",
+     "pct": -1.78,
+     "amount": 176.1,
+     "leader": "示例龙头45"
+    },
+    {
+     "name": "半导体",
+     "pct": -1.64,
+     "amount": 419.3,
+     "leader": "示例龙头44"
+    }
+   ],
+   "spread": 4.7,
+   "up": 27,
+   "down": 22,
+   "holdings": [
+    {
+     "name": "示例消费",
+     "code": "999001",
+     "style": "防御",
+     "style_sub": "食品加工",
+     "close": 25.08,
+     "pct": -2.34,
+     "industry": "食品加工",
+     "industry_pct": 1.14
+    },
+    {
+     "name": "示例电力",
+     "code": "999002",
+     "style": "防御",
+     "style_sub": "水电",
+     "close": 12.91,
+     "pct": -0.69,
+     "industry": "电力",
+     "industry_pct": -0.72
+    },
+    {
+     "name": "示例芯片",
+     "code": "999003",
+     "style": "成长",
+     "style_sub": "设备",
+     "close": 47.46,
+     "pct": 1.17,
+     "industry": "半导体",
+     "industry_pct": -1.64
+    }
+   ]
+  }
+ }
+}
