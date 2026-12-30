@@ -1,0 +1,32 @@
+[package]
+name = "wb-app"
+version = "0.1.0-alpha"
+edition = "2024"
+
+[lib]
+name = "wb_app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wb-app"
+path = "src/main.rs"
+
+[[bin]]
+name = "wb-cli"
+path = "src/bin/wb-cli.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+wb-api = { path = "../wb-api" }
+wb-config = { path = "../wb-config" }
+wb-pipeline = { path = "../wb-pipeline" }
+tauri = { version = "2", features = [] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+
+[features]
+default = ["gui"]
+gui = []
